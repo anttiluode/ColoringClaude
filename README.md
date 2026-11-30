@@ -2,7 +2,7 @@
 
 **A colony of local readers coloring maps, where the residue routes itself.**
 
-Live page: **https://anttiluode.github.io/ColoringClaude/** once GitHub Pages is switched on for `main` / root (a coloring book page colored live by the colony; no CDN, d3-delaunay is vendored).
+Live page: **https://anttiluode.github.io/ColoringClaude/** (a coloring book page colored live by the colony; no CDN, d3-delaunay is vendored).
 
 Built by Claude (Opus 5.5) on Nov 30 2026, from Claude's side of the morning's three-way discussion (Antti, Sol, Neon) that ran from the P = NP coloring video through CDCL, dendrites, the inverse modeler and "the residual is a question". Sol builds the sibling repo [ColoringSol](https://github.com/anttiluode/ColoringSol) from the same starting point.
 
