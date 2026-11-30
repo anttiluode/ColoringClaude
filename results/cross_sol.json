@@ -1,0 +1,127 @@
+{
+ "budget": 60000,
+ "sol_reference": {
+  "single": [
+   60,
+   36263
+  ],
+  "memory (Sol's learned patches)": [
+   62,
+   34386
+  ],
+  "random3": [
+   61,
+   38849
+  ],
+  "exact2": [
+   57,
+   35556
+  ]
+ },
+ "results": {
+  "native": {
+   "minconf+kick, no memory": {
+    "solved": 74,
+    "by_family": {
+     "random": 24,
+     "block": 22,
+     "shift": 28
+    },
+    "mean_work": 20770,
+    "K4_controls_accepted": 0
+   },
+   "minconf+kick, failure memory": {
+    "solved": 90,
+    "by_family": {
+     "random": 30,
+     "block": 30,
+     "shift": 30
+    },
+    "mean_work": 7754,
+    "K4_controls_accepted": 0
+   },
+   "ball only, failure memory": {
+    "solved": 89,
+    "by_family": {
+     "random": 30,
+     "block": 30,
+     "shift": 29
+    },
+    "mean_work": 13243,
+    "K4_controls_accepted": 0
+   },
+   "routed, no memory": {
+    "solved": 85,
+    "by_family": {
+     "random": 30,
+     "block": 30,
+     "shift": 25
+    },
+    "mean_work": 17463,
+    "K4_controls_accepted": 0
+   },
+   "routed, failure memory": {
+    "solved": 90,
+    "by_family": {
+     "random": 30,
+     "block": 30,
+     "shift": 30
+    },
+    "mean_work": 13823,
+    "K4_controls_accepted": 0
+   }
+  },
+  "sol-scan": {
+   "minconf+kick, no memory": {
+    "solved": 44,
+    "by_family": {
+     "random": 17,
+     "block": 14,
+     "shift": 13
+    },
+    "mean_work": 43574,
+    "K4_controls_accepted": 0
+   },
+   "minconf+kick, failure memory": {
+    "solved": 67,
+    "by_family": {
+     "random": 25,
+     "block": 24,
+     "shift": 18
+    },
+    "mean_work": 33940,
+    "K4_controls_accepted": 0
+   },
+   "ball only, failure memory": {
+    "solved": 87,
+    "by_family": {
+     "random": 30,
+     "block": 30,
+     "shift": 27
+    },
+    "mean_work": 17678,
+    "K4_controls_accepted": 0
+   },
+   "routed, no memory": {
+    "solved": 78,
+    "by_family": {
+     "random": 28,
+     "block": 29,
+     "shift": 21
+    },
+    "mean_work": 25139,
+    "K4_controls_accepted": 0
+   },
+   "routed, failure memory": {
+    "solved": 85,
+    "by_family": {
+     "random": 30,
+     "block": 30,
+     "shift": 25
+    },
+    "mean_work": 21727,
+    "K4_controls_accepted": 0
+   }
+  }
+ }
+}

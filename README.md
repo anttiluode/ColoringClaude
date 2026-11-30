@@ -105,6 +105,10 @@ Four chains on one budget need 2–3.5× more work than one chain. Sharing failu
 
 Kempe chains (Kempe 1879); breakout / constraint weighting (Morris 1993); TabuCol (Hertz & de Werra 1987, tenure after Galinier & Hao 1999); ball = large neighbourhood search (Shaw 1998); a learned table choosing among move operators = a selection hyper-heuristic / adaptive operator selection (Burke and colleagues). The colony is built from these. The measurements in 1, 3 and 4 are what this repo adds.
 
+## Cross-check with ColoringSol
+
+[REVIEW_OF_SOL.md](REVIEW_OF_SOL.md): Sol's Round 2 replays byte for byte. On Sol's own 90 test graphs (exported with Sol's generator, unmodified), this colony with failure memory solves 85–90/90, against 62/90 for Sol's best policy. Both repos independently found that routing among hand-written readers does not beat the best simple reader. The two factors behind the gap: memory of failure, and the cost of rescanning the graph to find the residue.
+
 ## Run it
 
 ```
@@ -122,4 +126,5 @@ The page: open `index.html` through any static server (`python -m http.server`),
 - `coloring/graphs.py` — instance families (Delaunay maps, planted random graphs), seeded
 - `experiments/run_all.py`, `experiments/make_report.py` — every number in this README
 - `results/` — raw JSON and the figure
+- `experiments/cross_sol.py`, `experiments/cross_sol_dump.cjs`, `REVIEW_OF_SOL.md` — the cross-run on ColoringSol's graphs
 - `index.html` + `vendor/` — the live coloring book (JS port of the same engine; d3-delaunay vendored under its ISC license)
