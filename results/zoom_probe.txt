@@ -1,0 +1,8 @@
+map      routed (local credit)    40/40  median 131,113
+map      minconf+kick             40/40  median 119,529
+map      zoom by unease, cap 6    40/40  median 126,647
+map      zoom by unease, cap 8    40/40  median 126,593
+planted  routed (local credit)    38/40  median 372,037
+planted  minconf+kick             36/40  median 473,623
+planted  zoom by unease, cap 6    40/40  median 210,828
+planted  zoom by unease, cap 8    39/40  median 163,366

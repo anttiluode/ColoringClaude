@@ -100,6 +100,20 @@ On maps, either frozen router beats learning from scratch: trained on maps 99k, 
 
 Four chains on one budget need 1.6–3.4× more work than one chain. Sharing failure memory and router helps relative to independent chains (planted 34/40 vs 31/40), but never beats a single chain.
 
+### 6. Probe: let the unease set the zoom (no router at all)
+
+After the corrected run, Antti's thought: the thing that zooms in and out is a lens, maybe what a soma does when it sets how wide to look. The colony already has the knob: `minconf` looks 1 vertex wide, `ball` 6. So instead of a learned router, let each residue site's own failure weight set its aperture: read 1 wide while the site is fresh, and a ball of `2 + w` vertices (capped) once failures have piled up there (`experiments/zoom_probe.py`, `results/zoom_probe.txt`; same graphs and seeds as E2, one run, not yet in the main suite).
+
+| | map | planted |
+|---|---|---|
+| residue-routed, local credit | 40/40 · 131k | 38/40 · 372k |
+| minconf + kick | **40/40 · 120k** | 36/40 · 474k |
+| **zoom by unease, cap 6** | 40/40 · 127k | **40/40 · 211k** |
+| **zoom by unease, cap 8** | 40/40 · 127k | 39/40 · **163k** |
+| TabuCol | 32/40 · 469k | 40/40 · 217k |
+
+On the hard family, letting the unease choose the width beats the learned router by about 2× and matches TabuCol (cap 6: 40/40, 211k vs 217k; cap 8: faster median, one miss). On maps it's in the pack. It needs no credit assignment: the failure memory *is* the zoom controller, which sidesteps the wall in section 3 instead of solving it. Prior art: widening the neighbourhood when stuck is variable neighbourhood search (Mladenović & Hansen 1997). What's specific here is that the width is set per site by that site's own accumulated failure.
+
 ### Ledger
 
 | status | claim |
@@ -113,6 +127,7 @@ Four chains on one budget need 1.6–3.4× more work than one chain. Sharing fai
 | verified, mixed | hold credit: best routed on maps, behind local credit on planted |
 | verified | frozen routers beat online learning on maps; map-trained router hurts on planted; training not amortized |
 | dead end | parallel chains at equal budget |
+| probe, one run | zoom by unease: planted 40/40 at 211k, matching TabuCol and ~2× better than the learned router |
 | open | a credit rule that values answers that settle without collapsing onto one reader |
 
 ### Corrections
@@ -151,5 +166,6 @@ The page: open `index.html` through any static server (`python -m http.server`),
 - `coloring/graphs.py` — instance families (Delaunay maps, planted random graphs), seeded
 - `experiments/run_all.py`, `experiments/make_report.py` — every number in this README
 - `results/` — raw JSON and the figure
+- `experiments/zoom_probe.py` — unease sets the aperture (section 6)
 - `experiments/cross_sol.py`, `experiments/cross_sol_dump.cjs`, `REVIEW_OF_SOL.md` — the cross-run on ColoringSol's graphs
 - `index.html` + `vendor/` — the live coloring book (JS port of the same engine; d3-delaunay vendored under its ISC license)
