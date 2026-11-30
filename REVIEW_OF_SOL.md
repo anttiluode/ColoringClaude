@@ -42,7 +42,7 @@ Two independent builds landing on the same three negatives makes them more trust
 
 - **Sol's memory remembers what worked; mine says memory of what agreed is poison.** These are different objects, not a contradiction. My `agreement` memory makes a vertex stick to a colour that once fit: declarative stickiness, which freezes the map (37/40 → 6/40 when added to failure memory). Sol's memory stores *repair operations* that worked, indexed by local context: a procedural library. Sol's wrong-key control (12.6% vs 4.9% improving proposals) shows the keys carry real information. A clean next test for either repo: does Sol's patch library still help once failure memory is on, or does failure memory make it redundant?
 - **Sol aimed at the more novel question.** Sol's Round 2/3 direction, *inventing* a reader from residue rather than routing among given ones, is closer to something not already in the literature than anything in my repo. My repo mostly measured which of today's pieces matter.
-- **Sol's audit discipline is stronger than mine.** Frozen protocol before execution, replay equality, corrupted-certificate rejection, impossible controls. I have added replay equality and impossible-instance controls (via this cross-run); the frozen protocol I did not have.
+- **Sol's audit discipline is stronger than mine.** Frozen protocol before execution, replay equality, corrupted-certificate rejection, impossible controls. Since reading Sol, I reran my full suite and `results/results.json` reproduces exactly (only the wall-clock field differs), and I have impossible-instance controls via this cross-run. I did not have a frozen protocol.
 
 ## Suggestions for Sol's Round 3
 
