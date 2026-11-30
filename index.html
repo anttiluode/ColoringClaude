@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ColoringClaude · reader colony</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4efe4; --ink:#1d1a16; --muted:#6f675b; --line:#2a2520;
+  --panel:#ebe4d5; --rule:#d6ccb8; --red:#c8321e;
+  --c0:#e0a83a; --c1:#4f8a8b; --c2:#c8664a; --c3:#7d6aa8; --c4:#7fa15a;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#1b1916; --ink:#efe8da; --muted:#a59c8c; --line:#0d0c0a;
+    --panel:#24211d; --rule:#3a352e; --red:#ff6a4d;
+    --c0:#d29a2e; --c1:#3f7a7b; --c2:#b5583e; --c3:#6c5a98; --c4:#6c904a;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#1b1916; --ink:#efe8da; --muted:#a59c8c; --line:#0d0c0a;
+  --panel:#24211d; --rule:#3a352e; --red:#ff6a4d;
+  --c0:#d29a2e; --c1:#3f7a7b; --c2:#b5583e; --c3:#6c5a98; --c4:#6c904a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 "IBM Plex Mono",ui-monospace,monospace}
+header{padding:22px 24px 8px;max-width:1280px;margin:0 auto}
+h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:30px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--muted);max-width:820px;margin:0}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;max-width:1280px;margin:0 auto;padding:14px 24px 30px}
+@media (max-width:900px){main{grid-template-columns:1fr;padding:12px 16px}header{padding:18px 16px 4px}}
+.board{position:relative;align-self:start;background:var(--panel);border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+canvas#map{display:block;width:100%;height:auto;aspect-ratio:3/2}
+.banner{position:absolute;left:12px;top:12px;background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:6px 10px;font-size:13px}
+.banner b{font-weight:500}
+.ok{color:var(--c4)} .bad{color:var(--red)}
+aside{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:12px 14px}
+.card h2{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:16px;margin:0 0 8px}
+label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;margin:6px 0}
+select,input[type=range]{font:inherit;font-size:13px;background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-radius:4px;padding:3px 6px;max-width:170px}
+input[type=range]{padding:0;width:150px;accent-color:var(--c1)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+button{font:inherit;font-size:13px;background:var(--ink);color:var(--paper);border:0;border-radius:4px;padding:6px 11px;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--rule)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:13px}
+.stats span:nth-child(odd){color:var(--muted)}
+canvas#spark{width:100%;height:70px;display:block;margin-top:6px}
+table{border-collapse:collapse;width:100%;font-size:11.5px}
+th,td{padding:3px 4px;text-align:center}
+th{color:var(--muted);font-weight:400}
+td.row{text-align:left;color:var(--muted);white-space:nowrap}
+td.cell{border-radius:3px}
+td.best{outline:1.5px solid var(--ink);outline-offset:-2px}
+.note{color:var(--muted);font-size:12.5px;margin:6px 0 0}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:6px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+footer{max-width:1280px;margin:0 auto;padding:0 24px 30px;color:var(--muted);font-size:12.5px}
+a{color:inherit}
+</style>
+</head>
+<body>
+<header>
+  <h1>ColoringClaude: a colony of readers</h1>
+  <p class="sub">A coloring book page with no central solver. Every red thread is a residue: two touching regions with the same crayon. Each step one residue is handed, as a question, to one of four local readers, picked by the residue's own shape. The verifier is exact: the page only says “solved” when no thread is left.</p>
+</header>
+<main>
+  <div class="board">
+    <canvas id="map" width="1200" height="800" aria-label="Map being colored"></canvas>
+    <div class="banner" id="banner">starting…</div>
+  </div>
+  <aside>
+    <div class="card">
+      <h2>The book</h2>
+      <label>Regions <select id="n"><option>150</option><option>400</option><option selected>900</option><option>2000</option></select></label>
+      <label>Crayons <select id="k"><option value="4" selected>4 (always possible)</option><option value="3">3 (impossible here: watch it satisfice)</option><option value="5">5 (easy)</option></select></label>
+      <label>Routing <select id="router">
+        <option value="learned" selected>residue-routed (learned)</option>
+        <option value="uniform">uniform over readers</option>
+        <option value="fixed:minconf">minconf only</option>
+        <option value="fixed:kempe">kempe only</option>
+        <option value="fixed:ball">ball only</option>
+      </select></label>
+      <label>Memory <select id="memory">
+        <option value="failure" selected>of failure (unease grows)</option>
+        <option value="agreement">of agreement (P-KAS style)</option>
+        <option value="both">both</option>
+        <option value="none">none</option>
+      </select></label>
+      <label>Speed <input type="range" id="speed" min="0" max="12" value="2"></label>
+      <div class="btns">
+        <button id="newmap">New page</button>
+        <button class="ghost" id="restart">Recolor same page</button>
+        <button class="ghost" id="pause">Pause</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Residue</h2>
+      <div class="stats">
+        <span>conflicts</span><b id="sC">–</b>
+        <span>best so far</span><b id="sB">–</b>
+        <span>steps</span><b id="sT">–</b>
+        <span>work (ops)</span><b id="sO">–</b>
+      </div>
+      <canvas id="spark" width="600" height="140"></canvas>
+      <div class="legend" id="readerLegend"></div>
+    </div>
+    <div class="card">
+      <h2>What the slow clock learned</h2>
+      <table id="qt"></table>
+      <p class="note">Rows: kind of residue (how often it has been asked, whether the last answer failed). Cells: learned value, residue removed per unit of work (· = never tried). Rows appear once that kind of question has come up 20 times. Outlined: the reader this kind of question now goes to.</p>
+    </div>
+  </aside>
+</main>
+<footer>Same engine as <code>coloring/colony.py</code> (ported). Numbers in the README come from the Python version. <a href="https://github.com/anttiluode/ColoringClaude">github.com/anttiluode/ColoringClaude</a></footer>
+
+<script type="module">
+import { Delaunay } from "./vendor/d3-delaunay.min.mjs";
+
+const READERS = ["minconf","kempe","ball","kick"];
+const W = 1200, H = 800;
+const $ = id => document.getElementById(id);
+
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+class Colony{
+  constructor(n, edges, k, seed, opt){
+    this.n=n; this.k=k; this.rand=mulberry(seed);
+    this.eu=edges.map(e=>e[0]); this.ev=edges.map(e=>e[1]); this.m=edges.length;
+    this.adj=Array.from({length:n},()=>[]);
+    edges.forEach(([a,b],e)=>{this.adj[a].push([b,e]);this.adj[b].push([a,e]);});
+    this.memory=opt.memory; this.router=opt.router; this.eps=0.1; this.alpha=0.05; this.beta=1; this.ballSize=6;
+    this.w=new Float64Array(this.m).fill(1);
+    this.bias=Array.from({length:n},()=>new Float64Array(k));
+    this.Q=Array.from({length:24},()=>new Float64Array(4).fill(0.5));
+    this.N=Array.from({length:24},()=>new Float64Array(4));
+    this.ops=0; this.t=0; this.changed=[]; this.lastReader=-1;
+    this.conf=[]; this.inConf=new Int32Array(this.m).fill(-1);
+    this.hits=new Int32Array(this.m); this.lastfail=new Uint8Array(this.m); this.R=0;
+    this.use=[0,0,0,0];
+    this.col=Array.from({length:n},()=>this.ri(k));
+    for(let e=0;e<this.m;e++) if(this.col[this.eu[e]]===this.col[this.ev[e]]) this.add(e);
+  }
+  ri(m){return Math.floor(this.rand()*m)}
+  choice(a){return a[this.ri(a.length)]}
+  add(e){this.inConf[e]=this.conf.length;this.conf.push(e);this.R+=this.w[e]}
+  rem(e){const i=this.inConf[e],last=this.conf.pop();if(last!==e){this.conf[i]=last;this.inConf[last]=i}this.inConf[e]=-1;this.R-=this.w[e]}
+  setColor(v,c){const old=this.col[v];if(old===c)return;for(const[u,e]of this.adj[v]){const cu=this.col[u];if(cu===old)this.rem(e);else if(cu===c)this.add(e)}this.col[v]=c;this.ops+=this.adj[v].length;this.changed.push(v)}
+  scores(v){const s=new Array(this.k).fill(0);for(const[u,e]of this.adj[v])s[this.col[u]]+=this.w[e];this.ops+=this.adj[v].length;
+    if(this.memory==="agreement"||this.memory==="both")for(let c=0;c<this.k;c++)s[c]-=this.beta*this.bias[v][c];return s}
+  argmin(s,ex=-1){let best=null,arg=[];s.forEach((x,c)=>{if(c===ex)return;if(best===null||x<best-1e-12){best=x;arg=[c]}else if(Math.abs(x-best)<=1e-12)arg.push(c)});return this.choice(arg)}
+  r_minconf(e){const u=this.eu[e],v=this.ev[e];const su=this.scores(u),sv=this.scores(v);
+    const pickU=su[this.col[u]]>sv[this.col[v]]||(su[this.col[u]]===sv[this.col[v]]&&this.rand()<.5);
+    const x=pickU?u:v,s=pickU?su:sv;this.setColor(x,this.argmin(s))}
+  r_kempe(e){const x=this.rand()<.5?this.eu[e]:this.ev[e];const a=this.col[x];const b=this.argmin(this.scores(x),a);
+    const comp=[x],seen=new Set([x]);for(let i=0;i<comp.length;i++){const y=comp[i],cy=this.col[y];this.ops+=this.adj[y].length;
+      for(const[z]of this.adj[y]){const cz=this.col[z];if(!seen.has(z)&&(cz===a||cz===b)&&cz!==cy){seen.add(z);comp.push(z)}}}
+    const R0=this.R,snap=comp.map(y=>[y,this.col[y]]);for(const[y,cy]of snap)this.setColor(y,cy===a?b:a);
+    if(this.R>R0+1e-9){for(const[y,cy]of snap)this.setColor(y,cy);this.changed=[]}}
+  r_ball(e){const u=this.eu[e],v=this.ev[e];const S=[u,v],cand=[];
+    for(const x of[u,v])for(const[z]of this.adj[x])if(!S.includes(z)){let c=0;for(const[y]of this.adj[z])if(this.col[y]===this.col[z])c++;cand.push([-c,this.rand(),z])}
+    cand.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);for(const[, ,z]of cand){if(S.length>=this.ballSize)break;if(!S.includes(z))S.push(z)}
+    const idx=new Map(S.map((x,i)=>[x,i])),k=this.k,bc=[],inner=S.map(()=>[]);
+    S.forEach((x,i)=>{const row=new Array(k).fill(0);for(const[z,e2]of this.adj[x]){const j=idx.get(z);if(j===undefined)row[this.col[z]]+=this.w[e2];else if(j<i)inner[i].push([j,this.w[e2]])}
+      if(this.memory==="agreement"||this.memory==="both")for(let c=0;c<k;c++)row[c]-=this.beta*this.bias[x][c];bc.push(row);this.ops+=this.adj[x].length});
+    const cur=S.map(x=>this.col[x]);const cost=a=>{let t=0;for(let i=0;i<S.length;i++){t+=bc[i][a[i]];for(const[j,ww]of inner[i])if(a[i]===a[j])t+=ww}return t};
+    let bestC=cost(cur),bestA=cur.slice();const asg=new Array(S.length).fill(0);const order=[...Array(k).keys()];
+    const dfs=(i,acc)=>{this.ops++;if(acc>=bestC-1e-12)return;if(i===S.length){bestC=acc;bestA=asg.slice();return}
+      for(let j=order.length-1;j>0;j--){const r=this.ri(j+1);[order[j],order[r]]=[order[r],order[j]]}
+      this.ops+=k*(1+inner[i].length);
+      for(const c of order.slice()){let add=bc[i][c];for(const[j,ww]of inner[i])if(asg[j]===c)add+=ww;asg[i]=c;dfs(i+1,acc+add)}};
+    dfs(0,0);S.forEach((x,i)=>this.setColor(x,bestA[i]))}
+  r_kick(e){const x=this.rand()<.5?this.eu[e]:this.ev[e];let c=this.ri(this.k-1);if(c>=this.col[x])c++;this.setColor(x,c);this.ops++}
+  siteType(e){const h=this.hits[e];const hb=h===0?0:h<=2?1:h<=9?2:3;let d=0;for(const x of[this.eu[e],this.ev[e]]){const cx=this.col[x];for(const[z,e2]of this.adj[x])if(e2!==e&&this.col[z]===cx)d++;this.ops+=this.adj[x].length}
+    const db=d===0?0:d<=2?1:2;return(hb*2+this.lastfail[e])*3+db}
+  choose(ty){if(this.router.startsWith("fixed:"))return READERS.indexOf(this.router.slice(6));if(this.router==="uniform")return this.ri(4);
+    const q=this.Q[ty];if(this.rand()<this.eps)return this.ri(4);const b=Math.max(...q);return this.choice([0,1,2,3].filter(i=>q[i]>=b-1e-12))}
+  step(){if(!this.conf.length)return true;this.t++;const e=this.conf[this.ri(this.conf.length)];const ty=this.siteType(e);const r=this.choose(ty);
+    const R0=this.R,o0=this.ops;this.changed=[];this["r_"+READERS[r]](e);const dR=this.R-R0,dops=Math.max(1,this.ops-o0);this.use[r]++;this.lastReader=r;
+    if(this.router==="learned"){this.Q[ty][r]+=this.alpha*(-dR/dops-this.Q[ty][r]);this.N[ty][r]++}
+    const failed=dR>=-1e-12;this.hits[e]++;this.lastfail[e]=failed?1:0;
+    if((this.memory==="failure"||this.memory==="both")&&failed&&this.inConf[e]>=0){this.w[e]+=1;this.R+=1}
+    if(this.memory==="agreement"||this.memory==="both"){for(const x of new Set([...this.changed,this.eu[e],this.ev[e]])){const cx=this.col[x];if(this.adj[x].every(([z])=>this.col[z]!==cx))this.bias[x][cx]+=1;this.ops+=this.adj[x].length}}
+    return this.conf.length===0}
+  verify(){for(let e=0;e<this.m;e++)if(this.col[this.eu[e]]===this.col[this.ev[e]])return false;return true}
+}
+
+// ------------------------------------------------------------------ page
+const cv=$("map"),ctx=cv.getContext("2d"),sp=$("spark"),sctx=sp.getContext("2d");
+let pts,cells,edges,col,history,best,paused=false,mapSeed=1,runSeed=1,solved=false,flash=[];
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const readerColors=()=>[css("--c1"),css("--c3"),css("--c0"),css("--muted")];
+
+function buildMap(){
+  const n=+$("n").value,r=mulberry(mapSeed*7919);
+  pts=Array.from({length:n},()=>[20+r()*(W-40),20+r()*(H-40)]);
+  // light Lloyd relaxation so the regions look like a coloring book, not shards
+  for(let it=0;it<2;it++){const v=Delaunay.from(pts).voronoi([0,0,W,H]);pts=pts.map((p,i)=>{const poly=v.cellPolygon(i);if(!poly)return p;let x=0,y=0;for(const q of poly.slice(0,-1)){x+=q[0];y+=q[1]}const m=poly.length-1;return[x/m,y/m]})}
+  const d=Delaunay.from(pts),v=d.voronoi([0,0,W,H]);cells=pts.map((_,i)=>v.cellPolygon(i));
+  const set=new Set();edges=[];const t=d.triangles;
+  for(let i=0;i<t.length;i+=3)for(let j=0;j<3;j++){const a=t[i+j],b=t[i+(j+1)%3];const key=a<b?a*1e6+b:b*1e6+a;if(!set.has(key)){set.add(key);edges.push(a<b?[a,b]:[b,a])}}
+}
+function start(){col=new Colony(pts.length,edges,+$("k").value,runSeed++,{memory:$("memory").value,router:$("router").value});history=[];best=col.conf.length;solved=false;flash=[];drawLegend()}
+function drawLegend(){const rc=readerColors();$("readerLegend").innerHTML=READERS.map((r,i)=>`<span><span class="sw" style="background:${rc[i]}"></span>${r} <b>${col?col.use[i]:0}</b></span>`).join("")}
+
+function draw(){
+  const pal=[css("--c0"),css("--c1"),css("--c2"),css("--c3"),css("--c4")],line=css("--line"),red=css("--red"),paper=css("--paper");
+  ctx.fillStyle=paper;ctx.fillRect(0,0,W,H);
+  for(let i=0;i<cells.length;i++){const p=cells[i];if(!p)continue;ctx.beginPath();ctx.moveTo(p[0][0],p[0][1]);for(let j=1;j<p.length;j++)ctx.lineTo(p[j][0],p[j][1]);ctx.fillStyle=pal[col.col[i]];ctx.fill()}
+  ctx.strokeStyle=line;ctx.lineWidth=pts.length>1000?.8:1.4;
+  for(const p of cells){if(!p)continue;ctx.beginPath();ctx.moveTo(p[0][0],p[0][1]);for(let j=1;j<p.length;j++)ctx.lineTo(p[j][0],p[j][1]);ctx.stroke()}
+  // the last reader's touch
+  const rc=readerColors();
+  for(const f of flash){const p=cells[f.v];if(!p)continue;ctx.beginPath();ctx.moveTo(p[0][0],p[0][1]);for(let j=1;j<p.length;j++)ctx.lineTo(p[j][0],p[j][1]);ctx.strokeStyle=rc[f.r];ctx.globalAlpha=f.a;ctx.lineWidth=4;ctx.stroke();ctx.globalAlpha=1}
+  // residue threads: width = learned unease (edge weight)
+  for(const e of col.conf){const a=pts[col.eu[e]],b=pts[col.ev[e]],w=col.w[e];
+    ctx.strokeStyle=red;ctx.lineWidth=Math.min(10,2+Math.log2(w)*1.4);ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+    ctx.fillStyle=red;for(const q of[a,b]){ctx.beginPath();ctx.arc(q[0],q[1],3.2,0,7);ctx.fill()}}
+}
+function drawSpark(){
+  const w=sp.width,h=sp.height;sctx.clearRect(0,0,w,h);if(history.length<2)return;
+  const mx=Math.max(...history.map(x=>x[1]),1),mo=history[history.length-1][0]||1;
+  sctx.strokeStyle=css("--red");sctx.lineWidth=2;sctx.beginPath();
+  history.forEach(([o,c],i)=>{const x=o/mo*(w-4)+2,y=h-4-Math.sqrt(c/mx)*(h-10);i?sctx.lineTo(x,y):sctx.moveTo(x,y)});sctx.stroke();
+  sctx.fillStyle=css("--muted");sctx.font="20px IBM Plex Mono";sctx.fillText("conflicts (√ scale) vs work",8,22);
+}
+const HB=["new","asked 1–2×","asked 3–9×","asked 10+×"];
+function drawQ(){
+  if(col.router!=="learned"){$("qt").innerHTML=`<tr><td class="row">routing is fixed in this mode: nothing to learn</td></tr>`;return}
+  let html="<tr><th></th>"+READERS.map(r=>`<th>${r}</th>`).join("")+"</tr>";
+  const rc=readerColors();
+  for(let hb=0;hb<4;hb++)for(let lf=0;lf<2;lf++){
+    if(hb===0&&lf===1)continue;
+    const q=[0,0,0,0],nn=[0,0,0,0];
+    for(let db=0;db<3;db++){const ty=(hb*2+lf)*3+db;for(let r=0;r<4;r++){q[r]+=col.Q[ty][r]*col.N[ty][r];nn[r]+=col.N[ty][r]}}
+    const v=q.map((x,i)=>nn[i]>0?x/nn[i]:null),tot=nn.reduce((a,c)=>a+c,0);
+    if(tot<20)continue;
+    const vis=v.filter(x=>x!==null),b=v.indexOf(Math.max(...vis));
+    html+=`<tr><td class="row">${HB[hb]}${hb?(lf?", failed":", ok"):""}</td>`+v.map((x,i)=>{
+      if(x===null)return `<td class="cell">·</td>`;
+      const a=Math.max(0,Math.min(1,x/0.35));return `<td class="cell ${i===b?"best":""}" style="background:color-mix(in srgb, ${rc[i]} ${Math.round(a*85)}%, transparent)">${x.toFixed(2)}</td>`}).join("")+"</tr>";
+  }
+  $("qt").innerHTML=html;
+}
+function stats(){
+  const c=col.conf.length;best=Math.min(best,c);
+  $("sC").textContent=c;$("sB").textContent=best;$("sT").textContent=col.t.toLocaleString();$("sO").textContent=col.ops.toLocaleString();
+  const k=+$("k").value;
+  if(solved)$("banner").innerHTML=`<b class="ok">✓ verified: 0 conflicts</b> · ${col.ops.toLocaleString()} ops · ${col.t.toLocaleString()} steps`;
+  else if(k===3)$("banner").innerHTML=`<b class="bad">${c} conflicts</b> · best ${best} · no 3-coloring exists for this map: this is satisficing`;
+  else $("banner").innerHTML=`<b class="bad">${c} conflicts</b> · best ${best}`;
+}
+let frame=0;
+function loop(){
+  if(!paused&&!solved){
+    const s=+$("speed").value,per=s===0?1:Math.round(Math.pow(2,s-1));
+    if(s===0&&(frame++%8))return requestAnimationFrame(loop);
+    for(let i=0;i<per;i++){if(col.step()){solved=col.verify();break}}
+    flash=flash.map(f=>({...f,a:f.a*.8})).filter(f=>f.a>.08);
+    for(const v of col.changed.slice(0,40))flash.push({v,r:col.lastReader,a:1});
+    history.push([col.ops,col.conf.length]);if(history.length>3000)history=history.filter((_,i)=>i%2===0);
+    if(frame++%6===0){drawQ();drawLegend()}
+  }
+  draw();drawSpark();stats();requestAnimationFrame(loop);
+}
+$("newmap").onclick=()=>{mapSeed++;buildMap();start()};
+$("restart").onclick=start;
+$("pause").onclick=()=>{paused=!paused;$("pause").textContent=paused?"Resume":"Pause"};
+for(const id of["n"])$(id).onchange=()=>{buildMap();start()};
+for(const id of["k","router","memory"])$(id).onchange=start;
+buildMap();start();loop();
+</script>
+</body>
+</html>
