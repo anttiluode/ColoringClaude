@@ -4,67 +4,169 @@
    "none": {
     "solved": 40,
     "runs": 40,
-    "median_ops": 121464,
-    "mean_ops_solved": 124807,
+    "median_ops": 127594,
+    "mean_ops_solved": 132260,
     "mean_best_residue_unsolved": 0,
     "budget": 600000
    },
    "agreement": {
-    "solved": 38,
+    "solved": 1,
     "runs": 40,
-    "median_ops": 272640,
-    "mean_ops_solved": 281297,
-    "mean_best_residue_unsolved": 1,
+    "median_ops": null,
+    "mean_ops_solved": 189358,
+    "mean_best_residue_unsolved": 4.95,
     "budget": 600000
    },
    "failure": {
     "solved": 40,
     "runs": 40,
-    "median_ops": 118854,
-    "mean_ops_solved": 122578,
+    "median_ops": 131113,
+    "mean_ops_solved": 132925,
     "mean_best_residue_unsolved": 0,
     "budget": 600000
    },
    "both": {
-    "solved": 40,
+    "solved": 4,
     "runs": 40,
-    "median_ops": 234058,
-    "mean_ops_solved": 245407,
-    "mean_best_residue_unsolved": 0,
+    "median_ops": null,
+    "mean_ops_solved": 233458,
+    "mean_best_residue_unsolved": 5.36,
     "budget": 600000
    }
   },
   "planted": {
    "none": {
-    "solved": 10,
+    "solved": 15,
     "runs": 40,
     "median_ops": null,
-    "mean_ops_solved": 496451,
-    "mean_best_residue_unsolved": 1.73,
+    "mean_ops_solved": 567263,
+    "mean_best_residue_unsolved": 2.08,
     "budget": 1500000
    },
    "agreement": {
-    "solved": 3,
+    "solved": 0,
     "runs": 40,
     "median_ops": null,
-    "mean_ops_solved": 233750,
-    "mean_best_residue_unsolved": 2.35,
+    "mean_ops_solved": null,
+    "mean_best_residue_unsolved": 6.55,
     "budget": 1500000
    },
    "failure": {
-    "solved": 37,
+    "solved": 38,
     "runs": 40,
-    "median_ops": 381421,
-    "mean_ops_solved": 444479,
-    "mean_best_residue_unsolved": 1.33,
+    "median_ops": 372037,
+    "mean_ops_solved": 510780,
+    "mean_best_residue_unsolved": 1.5,
     "budget": 1500000
    },
    "both": {
+    "solved": 1,
+    "runs": 40,
+    "median_ops": null,
+    "mean_ops_solved": 184853,
+    "mean_best_residue_unsolved": 5.95,
+    "budget": 1500000
+   }
+  }
+ },
+ "E1b_agreement_strength": {
+  "map": {
+   "agreement, beta=1.0": {
+    "solved": 1,
+    "runs": 40,
+    "median_ops": null,
+    "mean_ops_solved": 189358,
+    "mean_best_residue_unsolved": 4.95,
+    "budget": 600000
+   },
+   "agreement, beta=0.1": {
+    "solved": 40,
+    "runs": 40,
+    "median_ops": 188533,
+    "mean_ops_solved": 194319,
+    "mean_best_residue_unsolved": 0,
+    "budget": 600000
+   },
+   "agreement, beta=0.01": {
+    "solved": 40,
+    "runs": 40,
+    "median_ops": 177869,
+    "mean_ops_solved": 192264,
+    "mean_best_residue_unsolved": 0,
+    "budget": 600000
+   },
+   "both, beta=1.0": {
+    "solved": 4,
+    "runs": 40,
+    "median_ops": null,
+    "mean_ops_solved": 233458,
+    "mean_best_residue_unsolved": 5.36,
+    "budget": 600000
+   },
+   "both, beta=0.1": {
+    "solved": 40,
+    "runs": 40,
+    "median_ops": 164049,
+    "mean_ops_solved": 163009,
+    "mean_best_residue_unsolved": 0,
+    "budget": 600000
+   },
+   "both, beta=0.01": {
+    "solved": 40,
+    "runs": 40,
+    "median_ops": 164049,
+    "mean_ops_solved": 163118,
+    "mean_best_residue_unsolved": 0,
+    "budget": 600000
+   }
+  },
+  "planted": {
+   "agreement, beta=1.0": {
+    "solved": 0,
+    "runs": 40,
+    "median_ops": null,
+    "mean_ops_solved": null,
+    "mean_best_residue_unsolved": 6.55,
+    "budget": 1500000
+   },
+   "agreement, beta=0.1": {
+    "solved": 8,
+    "runs": 40,
+    "median_ops": null,
+    "mean_ops_solved": 687994,
+    "mean_best_residue_unsolved": 2.06,
+    "budget": 1500000
+   },
+   "agreement, beta=0.01": {
     "solved": 6,
     "runs": 40,
     "median_ops": null,
-    "mean_ops_solved": 865656,
-    "mean_best_residue_unsolved": 2.68,
+    "mean_ops_solved": 597758,
+    "mean_best_residue_unsolved": 1.76,
+    "budget": 1500000
+   },
+   "both, beta=1.0": {
+    "solved": 1,
+    "runs": 40,
+    "median_ops": null,
+    "mean_ops_solved": 184853,
+    "mean_best_residue_unsolved": 5.95,
+    "budget": 1500000
+   },
+   "both, beta=0.1": {
+    "solved": 30,
+    "runs": 40,
+    "median_ops": 365103,
+    "mean_ops_solved": 360313,
+    "mean_best_residue_unsolved": 1.4,
+    "budget": 1500000
+   },
+   "both, beta=0.01": {
+    "solved": 34,
+    "runs": 40,
+    "median_ops": 640147,
+    "mean_ops_solved": 554825,
+    "mean_best_residue_unsolved": 1,
     "budget": 1500000
    }
   }
@@ -98,40 +200,48 @@
    "ball only": {
     "solved": 40,
     "runs": 40,
-    "median_ops": 212978,
-    "mean_ops_solved": 200811,
+    "median_ops": 259521,
+    "mean_ops_solved": 247827,
     "mean_best_residue_unsolved": 0,
+    "budget": 600000
+   },
+   "ball only, NO failure memory": {
+    "solved": 0,
+    "runs": 40,
+    "median_ops": null,
+    "mean_ops_solved": null,
+    "mean_best_residue_unsolved": 21.82,
     "budget": 600000
    },
    "uniform over readers": {
     "solved": 40,
     "runs": 40,
-    "median_ops": 121524,
-    "mean_ops_solved": 123770,
+    "median_ops": 129526,
+    "mean_ops_solved": 131612,
     "mean_best_residue_unsolved": 0,
     "budget": 600000
    },
    "residue-routed, splash credit": {
     "solved": 40,
     "runs": 40,
-    "median_ops": 129090,
-    "mean_ops_solved": 124424,
+    "median_ops": 136767,
+    "mean_ops_solved": 131605,
     "mean_best_residue_unsolved": 0,
     "budget": 600000
    },
    "residue-routed, local credit": {
     "solved": 40,
     "runs": 40,
-    "median_ops": 118854,
-    "mean_ops_solved": 122578,
+    "median_ops": 131113,
+    "mean_ops_solved": 132925,
     "mean_best_residue_unsolved": 0,
     "budget": 600000
    },
    "residue-routed, hold credit": {
     "solved": 40,
     "runs": 40,
-    "median_ops": 116192,
-    "mean_ops_solved": 121258,
+    "median_ops": 125636,
+    "mean_ops_solved": 128798,
     "mean_best_residue_unsolved": 0,
     "budget": 600000
    },
@@ -172,41 +282,49 @@
    "ball only": {
     "solved": 40,
     "runs": 40,
-    "median_ops": 185541,
-    "mean_ops_solved": 242865,
+    "median_ops": 254707,
+    "mean_ops_solved": 337851,
     "mean_best_residue_unsolved": 0,
+    "budget": 1500000
+   },
+   "ball only, NO failure memory": {
+    "solved": 0,
+    "runs": 40,
+    "median_ops": null,
+    "mean_ops_solved": null,
+    "mean_best_residue_unsolved": 14.22,
     "budget": 1500000
    },
    "uniform over readers": {
     "solved": 38,
     "runs": 40,
-    "median_ops": 484660,
-    "mean_ops_solved": 550774,
+    "median_ops": 502552,
+    "mean_ops_solved": 575312,
     "mean_best_residue_unsolved": 1,
     "budget": 1500000
    },
    "residue-routed, splash credit": {
-    "solved": 37,
+    "solved": 35,
     "runs": 40,
-    "median_ops": 579646,
-    "mean_ops_solved": 598344,
+    "median_ops": 638430,
+    "mean_ops_solved": 567874,
     "mean_best_residue_unsolved": 1,
     "budget": 1500000
    },
    "residue-routed, local credit": {
-    "solved": 37,
+    "solved": 38,
     "runs": 40,
-    "median_ops": 381421,
-    "mean_ops_solved": 444479,
-    "mean_best_residue_unsolved": 1.33,
+    "median_ops": 372037,
+    "mean_ops_solved": 510780,
+    "mean_best_residue_unsolved": 1.5,
     "budget": 1500000
    },
    "residue-routed, hold credit": {
-    "solved": 26,
+    "solved": 34,
     "runs": 40,
-    "median_ops": 947558,
-    "mean_ops_solved": 544897,
-    "mean_best_residue_unsolved": 1.14,
+    "median_ops": 413640,
+    "mean_ops_solved": 418082,
+    "mean_best_residue_unsolved": 1.17,
     "budget": 1500000
    },
    "TabuCol (textbook)": {
@@ -222,251 +340,317 @@
  "learned_routing": {
   "map": {
    "reader_use": {
-    "minconf": 1019,
-    "kempe": 799,
-    "ball": 296,
-    "kick": 444
+    "minconf": 826,
+    "kempe": 850,
+    "ball": 300,
+    "kick": 409
    },
    "table": [
     {
      "site": "new, last answer ok, alone",
-     "visits": 846,
+     "visits": 789,
      "best_reader": "kempe",
      "Q": {
-      "minconf": 0.0088,
-      "kempe": 0.0194,
-      "ball": 0.0077,
-      "kick": -0.0365
+      "minconf": 0.0098,
+      "kempe": 0.0165,
+      "ball": 0.0075,
+      "kick": -0.0494
      }
     },
     {
      "site": "new, last answer ok, 1-2 nearby",
-     "visits": 837,
+     "visits": 749,
      "best_reader": "minconf",
      "Q": {
-      "minconf": 0.0541,
-      "kempe": 0.0506,
-      "ball": 0.0282,
-      "kick": 0.0518
+      "minconf": 0.0715,
+      "kempe": 0.0567,
+      "ball": 0.0283,
+      "kick": 0.0476
      }
     },
     {
      "site": "new, last answer ok, 3+ nearby",
-     "visits": 320,
+     "visits": 288,
      "best_reader": "kick",
      "Q": {
-      "minconf": 0.1905,
-      "kempe": 0.1934,
-      "ball": 0.1978,
-      "kick": 0.2146
+      "minconf": 0.1559,
+      "kempe": 0.1556,
+      "ball": 0.1535,
+      "kick": 0.1938
      }
     },
     {
      "site": "asked 1-2x, last answer ok, alone",
      "visits": 162,
+     "best_reader": "minconf",
+     "Q": {
+      "minconf": 0.057,
+      "kempe": 0.0531,
+      "ball": 0.0569,
+      "kick": 0.0448
+     }
+    },
+    {
+     "site": "asked 1-2x, last answer ok, 1-2 nearby",
+     "visits": 32,
      "best_reader": "kempe",
      "Q": {
-      "minconf": 0.0572,
-      "kempe": 0.0599,
-      "ball": 0.0581,
-      "kick": 0.0422
+      "minconf": 0.3445,
+      "kempe": 0.3447,
+      "ball": 0.333,
+      "kick": 0.3295
      }
     },
     {
      "site": "asked 1-2x, last answer failed, alone",
-     "visits": 269,
+     "visits": 257,
      "best_reader": "minconf",
      "Q": {
-      "minconf": 0.04,
-      "kempe": 0.0387,
-      "ball": 0.0383,
-      "kick": 0.0314
+      "minconf": 0.0439,
+      "kempe": 0.0383,
+      "ball": 0.0378,
+      "kick": 0.0367
+     }
+    },
+    {
+     "site": "asked 1-2x, last answer failed, 1-2 nearby",
+     "visits": 36,
+     "best_reader": "kick",
+     "Q": {
+      "minconf": 0.326,
+      "kempe": 0.3235,
+      "ball": 0.3165,
+      "kick": 0.3302
      }
     },
     {
      "site": "asked 3-9x, last answer failed, alone",
-     "visits": 51,
+     "visits": 56,
      "best_reader": "kick",
      "Q": {
-      "minconf": 0.2877,
-      "kempe": 0.2875,
-      "ball": 0.2862,
-      "kick": 0.2902
+      "minconf": 0.2625,
+      "kempe": 0.2619,
+      "ball": 0.2587,
+      "kick": 0.2677
      }
     }
    ]
   },
   "planted": {
    "reader_use": {
-    "minconf": 4980,
-    "kempe": 1797,
-    "ball": 1250,
-    "kick": 495
+    "minconf": 8815,
+    "kempe": 2750,
+    "ball": 1821,
+    "kick": 611
    },
    "table": [
     {
      "site": "new, last answer ok, alone",
-     "visits": 862,
+     "visits": 1024,
      "best_reader": "kempe",
      "Q": {
-      "minconf": 0.0035,
-      "kempe": 0.0095,
-      "ball": 0.0029,
-      "kick": -0.0587
+      "minconf": 0.0031,
+      "kempe": 0.0064,
+      "ball": 0.0028,
+      "kick": -0.1758
      }
     },
     {
      "site": "new, last answer ok, 1-2 nearby",
-     "visits": 1136,
-     "best_reader": "minconf",
+     "visits": 1413,
+     "best_reader": "kempe",
      "Q": {
-      "minconf": 0.005,
-      "kempe": 0.0046,
-      "ball": 0.0047,
-      "kick": -0.075
+      "minconf": 0.0066,
+      "kempe": 0.0194,
+      "ball": 0.006,
+      "kick": -0.1632
      }
     },
     {
      "site": "new, last answer ok, 3+ nearby",
-     "visits": 195,
-     "best_reader": "kempe",
+     "visits": 219,
+     "best_reader": "minconf",
      "Q": {
-      "minconf": 0.081,
-      "kempe": 0.0996,
-      "ball": 0.08,
-      "kick": 0.0801
+      "minconf": 0.0604,
+      "kempe": 0.06,
+      "ball": 0.0585,
+      "kick": 0.05
      }
     },
     {
      "site": "asked 1-2x, last answer ok, alone",
-     "visits": 334,
+     "visits": 504,
      "best_reader": "ball",
      "Q": {
-      "minconf": 0.0071,
-      "kempe": 0.0072,
-      "ball": 0.0074,
-      "kick": 0.0038
+      "minconf": 0.0015,
+      "kempe": 0.0015,
+      "ball": 0.0019,
+      "kick": -0.0789
      }
     },
     {
      "site": "asked 1-2x, last answer ok, 1-2 nearby",
-     "visits": 346,
+     "visits": 524,
      "best_reader": "minconf",
      "Q": {
-      "minconf": 0.026,
-      "kempe": 0.0144,
-      "ball": 0.0144,
-      "kick": -0.0384
+      "minconf": 0.0212,
+      "kempe": 0.0123,
+      "ball": 0.0084,
+      "kick": -0.0489
+     }
+    },
+    {
+     "site": "asked 1-2x, last answer ok, 3+ nearby",
+     "visits": 56,
+     "best_reader": "minconf",
+     "Q": {
+      "minconf": 0.2502,
+      "kempe": 0.2456,
+      "ball": 0.24,
+      "kick": 0.2365
      }
     },
     {
      "site": "asked 1-2x, last answer failed, alone",
-     "visits": 1190,
+     "visits": 1502,
      "best_reader": "minconf",
      "Q": {
-      "minconf": 0.0198,
-      "kempe": 0.0083,
-      "ball": 0.0088,
-      "kick": -0.0486
+      "minconf": 0.0311,
+      "kempe": 0.0045,
+      "ball": 0.0074,
+      "kick": -0.2199
      }
     },
     {
      "site": "asked 1-2x, last answer failed, 1-2 nearby",
-     "visits": 814,
+     "visits": 1180,
      "best_reader": "minconf",
      "Q": {
-      "minconf": 0.0151,
-      "kempe": 0.0121,
-      "ball": 0.0125,
-      "kick": -0.1012
+      "minconf": 0.0474,
+      "kempe": 0.0192,
+      "ball": 0.0067,
+      "kick": -0.1445
      }
     },
     {
      "site": "asked 1-2x, last answer failed, 3+ nearby",
-     "visits": 44,
+     "visits": 68,
      "best_reader": "kempe",
      "Q": {
-      "minconf": 0.2978,
-      "kempe": 0.3043,
-      "ball": 0.3033,
-      "kick": 0.3013
+      "minconf": 0.2063,
+      "kempe": 0.2111,
+      "ball": 0.2033,
+      "kick": 0.2043
      }
     },
     {
      "site": "asked 3-9x, last answer ok, alone",
-     "visits": 565,
+     "visits": 847,
      "best_reader": "minconf",
      "Q": {
-      "minconf": 0.0361,
-      "kempe": 0.0055,
-      "ball": 0.0065,
-      "kick": -0.1383
+      "minconf": 0.0057,
+      "kempe": 0.0034,
+      "ball": 0.0049,
+      "kick": -0.2258
      }
     },
     {
      "site": "asked 3-9x, last answer ok, 1-2 nearby",
-     "visits": 253,
+     "visits": 531,
+     "best_reader": "ball",
+     "Q": {
+      "minconf": 0.008,
+      "kempe": 0.0081,
+      "ball": 0.0083,
+      "kick": -0.1932
+     }
+    },
+    {
+     "site": "asked 3-9x, last answer ok, 3+ nearby",
+     "visits": 40,
      "best_reader": "minconf",
      "Q": {
-      "minconf": 0.0285,
-      "kempe": 0.0278,
-      "ball": 0.028,
-      "kick": -0.1193
+      "minconf": 0.3213,
+      "kempe": 0.3207,
+      "ball": 0.3068,
+      "kick": 0.303
      }
     },
     {
      "site": "asked 3-9x, last answer failed, alone",
-     "visits": 1711,
+     "visits": 2902,
      "best_reader": "minconf",
      "Q": {
-      "minconf": 0.0313,
-      "kempe": 0.0053,
-      "ball": 0.011,
-      "kick": -0.0712
+      "minconf": 0.0595,
+      "kempe": 0.0006,
+      "ball": 0.0066,
+      "kick": -0.3121
      }
     },
     {
      "site": "asked 3-9x, last answer failed, 1-2 nearby",
-     "visits": 575,
+     "visits": 1289,
      "best_reader": "minconf",
      "Q": {
-      "minconf": 0.0256,
-      "kempe": 0.0141,
-      "ball": 0.0148,
-      "kick": -0.0928
+      "minconf": 0.0216,
+      "kempe": 0.0093,
+      "ball": 0.0098,
+      "kick": -0.2898
+     }
+    },
+    {
+     "site": "asked 3-9x, last answer failed, 3+ nearby",
+     "visits": 58,
+     "best_reader": "ball",
+     "Q": {
+      "minconf": 0.238,
+      "kempe": 0.2352,
+      "ball": 0.2394,
+      "kick": 0.2332
      }
     },
     {
      "site": "asked 10+x, last answer ok, alone",
-     "visits": 88,
-     "best_reader": "minconf",
+     "visits": 406,
+     "best_reader": "ball",
      "Q": {
-      "minconf": 0.1601,
-      "kempe": 0.1537,
-      "ball": 0.1533,
-      "kick": 0.1209
+      "minconf": 0.0066,
+      "kempe": 0.0065,
+      "ball": 0.0077,
+      "kick": -0.0785
+     }
+    },
+    {
+     "site": "asked 10+x, last answer ok, 1-2 nearby",
+     "visits": 109,
+     "best_reader": "kempe",
+     "Q": {
+      "minconf": 0.1363,
+      "kempe": 0.1391,
+      "ball": 0.1361,
+      "kick": 0.1315
      }
     },
     {
      "site": "asked 10+x, last answer failed, alone",
-     "visits": 305,
+     "visits": 1145,
      "best_reader": "minconf",
      "Q": {
-      "minconf": 0.0645,
-      "kempe": 0.0285,
-      "ball": 0.0289,
-      "kick": -0.0906
+      "minconf": 0.0545,
+      "kempe": 0.0114,
+      "ball": 0.0112,
+      "kick": -0.3118
      }
     },
     {
      "site": "asked 10+x, last answer failed, 1-2 nearby",
-     "visits": 33,
-     "best_reader": "ball",
+     "visits": 164,
+     "best_reader": "minconf",
      "Q": {
-      "minconf": 0.3042,
-      "kempe": 0.3052,
-      "ball": 0.308,
-      "kick": 0.2908
+      "minconf": 0.0644,
+      "kempe": 0.0616,
+      "ball": 0.0634,
+      "kick": 0.0212
      }
     }
    ]
@@ -477,50 +661,50 @@
    "learn online (from scratch)": {
     "solved": 40,
     "runs": 40,
-    "median_ops": 118854,
-    "mean_ops_solved": 122578,
+    "median_ops": 131113,
+    "mean_ops_solved": 132925,
     "mean_best_residue_unsolved": 0,
     "budget": 600000
    },
    "frozen router trained on map": {
     "solved": 40,
     "runs": 40,
-    "median_ops": 110743,
-    "mean_ops_solved": 108458,
+    "median_ops": 99481,
+    "mean_ops_solved": 99546,
     "mean_best_residue_unsolved": 0,
     "budget": 600000
    },
    "frozen router trained on planted": {
     "solved": 40,
     "runs": 40,
-    "median_ops": 96207,
-    "mean_ops_solved": 99053,
+    "median_ops": 100625,
+    "mean_ops_solved": 101484,
     "mean_best_residue_unsolved": 0,
     "budget": 600000
    }
   },
   "planted": {
    "learn online (from scratch)": {
-    "solved": 37,
+    "solved": 38,
     "runs": 40,
-    "median_ops": 381421,
-    "mean_ops_solved": 444479,
-    "mean_best_residue_unsolved": 1.33,
+    "median_ops": 372037,
+    "mean_ops_solved": 510780,
+    "mean_best_residue_unsolved": 1.5,
     "budget": 1500000
    },
    "frozen router trained on map": {
-    "solved": 33,
+    "solved": 34,
     "runs": 40,
-    "median_ops": 821303,
-    "mean_ops_solved": 685288,
-    "mean_best_residue_unsolved": 1,
+    "median_ops": 516926,
+    "mean_ops_solved": 466497,
+    "mean_best_residue_unsolved": 1.17,
     "budget": 1500000
    },
    "frozen router trained on planted": {
     "solved": 39,
     "runs": 40,
-    "median_ops": 417909,
-    "mean_ops_solved": 528910,
+    "median_ops": 379707,
+    "mean_ops_solved": 415586,
     "mean_best_residue_unsolved": 1,
     "budget": 1500000
    }
@@ -532,51 +716,51 @@
    "4 chains, independent": {
     "solved": 40,
     "runs": 40,
-    "median_ops": 415375,
-    "mean_ops_solved": 414861,
+    "median_ops": 443889,
+    "mean_ops_solved": 435643,
     "mean_best_residue_unsolved": 0,
     "budget": 600000
    },
    "4 chains, shared weights+router": {
     "solved": 40,
     "runs": 40,
-    "median_ops": 395459,
-    "mean_ops_solved": 400436,
+    "median_ops": 414966,
+    "mean_ops_solved": 417147,
     "mean_best_residue_unsolved": 0,
     "budget": 600000
    },
    "1 chain (same total budget)": {
     "solved": 40,
     "runs": 40,
-    "median_ops": 118854,
-    "mean_ops_solved": 122578,
+    "median_ops": 131113,
+    "mean_ops_solved": 132925,
     "mean_best_residue_unsolved": 0,
     "budget": 600000
    }
   },
   "planted": {
    "4 chains, independent": {
-    "solved": 32,
+    "solved": 31,
     "runs": 40,
-    "median_ops": 994062,
-    "mean_ops_solved": 841198,
-    "mean_best_residue_unsolved": 2.75,
+    "median_ops": 849422,
+    "mean_ops_solved": 761188,
+    "mean_best_residue_unsolved": 3.22,
     "budget": 1500000
    },
    "4 chains, shared weights+router": {
-    "solved": 35,
+    "solved": 34,
     "runs": 40,
-    "median_ops": 714438,
-    "mean_ops_solved": 713876,
-    "mean_best_residue_unsolved": 1.6,
+    "median_ops": 605934,
+    "mean_ops_solved": 641747,
+    "mean_best_residue_unsolved": 1.5,
     "budget": 1500000
    },
    "1 chain (same total budget)": {
-    "solved": 37,
+    "solved": 38,
     "runs": 40,
-    "median_ops": 381421,
-    "mean_ops_solved": 444479,
-    "mean_best_residue_unsolved": 1.33,
+    "median_ops": 372037,
+    "mean_ops_solved": 510780,
+    "mean_best_residue_unsolved": 1.5,
     "budget": 1500000
    }
   }
@@ -584,7 +768,7 @@
  "meta": {
   "seeds": 40,
   "quick": false,
-  "seconds": 205.9,
+  "seconds": 288.6,
   "families": {
    "map": {
     "k": 4,

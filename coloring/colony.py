@@ -92,6 +92,7 @@ class Colony:
         self.lastfail = [0] * self.m
         self.R = 0.0
         self.tickets = {}      # edge -> [type, reader, gain, ops, step, recurred]  (hold credit)
+        self.entered = set()
         self.ticket_q = deque()
         self.hold_horizon = 200
         if init == "random":
@@ -109,10 +110,8 @@ class Colony:
 
     # ---------------------------------------------------------------- residue
     def _add(self, e):
-        tk = self.tickets.get(e) if self.credit == "hold" else None
-        if tk is not None and tk[5] == 0:
-            tk[2] -= self.mem.w[e]   # the answer given here did not hold: false silence
-            tk[5] = 1
+        if self.credit == "hold":
+            self.entered.add(e)  # judged after the whole patch, not mid-patch (Sol's catch)
         self.in_conf[e] = len(self.conf)
         self.conf.append(e)
         self.R += self.mem.w[e]
@@ -212,7 +211,10 @@ class Colony:
             for z, _ in self.adj[x]:
                 if z not in S:
                     conf = sum(1 for y, _ in self.adj[z] if self.col[y] == self.col[z])
+                    self.ops += len(self.adj[z])  # ranking scan, charged (Sol's catch)
                     cand.append((-conf, self.rng.random(), z))
+            self.ops += len(self.adj[x])
+        self.ops += len(cand)  # sorting, charged as one op per candidate
         cand.sort()
         for _, _, z in cand:
             if len(S) >= self.ball_size:
@@ -233,6 +235,8 @@ class Colony:
                     inner[i].append((j, w[e2]))
             if self.memory in ("agreement", "both"):
                 row = [row[c] - self.beta * self.mem.bias[x][c] for c in range(k)]
+                lo = min(row)  # agreement can make costs negative; shift so the DFS bound stays sound (Sol's catch)
+                row = [c - lo for c in row]
             bc.append(row)
             self.ops += len(self.adj[x])
         cur = [self.col[x] for x in S]
@@ -325,7 +329,15 @@ class Colony:
         r = self.choose(ty)
         R0, ops0 = self.R, self.ops
         self.changed = []
+        self.entered = set()
         getattr(self, "r_" + self.readers[r])(e)
+        if self.credit == "hold":
+            for e2 in self.entered:   # conflicts that survive the finished patch only
+                tk = self.tickets.get(e2)
+                if tk is not None and tk[5] == 0 and self.in_conf[e2] >= 0:
+                    tk[2] -= self.mem.w[e2]  # the answer given there did not hold: false silence
+                    tk[5] = 1
+            self.entered = set()
         dR = self.R - R0
         dops = max(1, self.ops - ops0)
         self.reader_use[r] += 1
@@ -375,6 +387,8 @@ class Colony:
         while self.ops < budget:
             if self.step():
                 assert self.verify()
+                if self.ops > budget:  # finished past the cap: not a solve within budget
+                    return False, budget, 0
                 return True, self.ops, 0
             best = min(best, len(self.conf))
             if trace_every and self.t % trace_every == 0:
@@ -405,6 +419,8 @@ def tabucol(n, edges, k, seed, budget):
     while ops < budget:
         if f == 0:
             assert all(col[a] != col[b] for a, b in edges)
+            if ops > budget:
+                return False, budget, 0
             return True, ops, 0
         it += 1
         bd, moves = None, []

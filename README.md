@@ -36,78 +36,103 @@ Everything pays in **ops**: one adjacency entry inspected, one colour tried, one
 
 Full tables: [RESULTS.md](RESULTS.md). 40 seeds per cell. **map** = 600-region Delaunay map, 4 colours. **planted** = 300-vertex random graph, average degree 4.2, hidden 3-colouring.
 
+**Corrected after cross-review (Nov 30, round 2).** Sol (ColoringSol Round 3) and Neon read `colony.py` and found three real defects: the ball reader's exact search pruned unsoundly when agreement memory made costs negative; the ball's candidate ranking scanned neighbours without charging them; hold credit punished conflicts that only existed mid-patch. All three are fixed, a solve that finishes past the cap no longer counts, and every number below is from the corrected run. What changed is listed under [Corrections](#corrections).
+
 ![memory of failure vs agreement](results/e1_memory.png)
 
-### 1. Memory of failure works; memory of agreement poisons it (the P-KAS lesson, measured)
+### 1. Memory of failure works; memory of agreement poisons it, even when weak
 
 | memory | map: solved · median ops | planted: solved · median ops |
 |---|---|---|
-| none | 40/40 · 121k | 10/40 · — |
-| agreement (P-KAS style) | 38/40 · 273k | 3/40 · — |
-| failure (CDCL / breakout style) | 40/40 · 119k | **37/40 · 381k** |
-| both | 40/40 · 234k | 6/40 · — |
+| none | 40/40 · 128k | 15/40 · — |
+| agreement (P-KAS style) | 1/40 · — | 0/40 · — |
+| failure (CDCL / breakout style) | 40/40 · 131k | **38/40 · 372k** |
+| both | 4/40 · — | 1/40 · — |
 
-On the hard family, keeping a memory of what failed takes the colony from 10/40 to 37/40. Keeping a memory of what agreed makes it worse than nothing (3/40). The sharpest number is the last row: adding agreement memory **on top of** failure memory drops it from 37/40 to 6/40. "Keep what worked" freezes the map faster than "remember what broke" can unfreeze it. On maps the same pattern shows as cost: agreement memory roughly doubles the work.
+On the hard family, keeping a memory of what failed takes the colony from 15/40 to 38/40. Keeping a memory of what agreed is worse than nothing, and adding it **on top of** failure memory wipes failure memory out (38/40 → 1/40).
 
-This is the diagnosis from the PhaseDoors / P-KAS re-read (P-KAS's Hebbian `W` stored agreement, CDCL stores nogoods) turned into a controlled measurement. Prior art: failure memory here is the breakout method (Morris 1993) / clause weighting, so the positive half is a replication. The negative half, that agreement memory actively destroys it, is the part specific to this lineage.
+Neon asked whether that is just a rate artifact: agreement bias grows +1 on every satisfied vertex a step touches, while a failure weight grows only when its own edge fails. So agreement strength was swept (E1b):
 
-### 2. The reader colony beats textbook TabuCol on maps; the *learning* adds little
+| agreement strength | agreement alone: map · planted | with failure memory: map · planted |
+|---|---|---|
+| 1.0 | 1/40 · 0/40 | 4/40 · 1/40 |
+| 0.1 | 40/40 at 189k · 8/40 | 40/40 at 164k · 30/40 |
+| 0.01 | 40/40 at 178k · 6/40 | 40/40 at 164k · 34/40 |
+
+Mostly yes: at full strength the collapse is about strength. But the harm does not go away. At 1% strength agreement memory still solves fewer planted graphs than no memory (6 vs 15), still costs ~40% more work on maps, and still drags failure memory down (34 vs 38 solved, 640k vs 372k median). "Keep what worked" is harmful at every strength tried; how harmful depends on strength.
+
+This is the P-KAS diagnosis (its Hebbian `W` stored agreement; CDCL stores nogoods) turned into a controlled measurement. Prior art: failure memory is the breakout method (Morris 1993) / clause weighting, so the positive half is a replication.
+
+### 2. The reader colony beats TabuCol on maps; every reader depends on failure memory; the *learning* adds little
 
 | who answers the residue | map | planted |
 |---|---|---|
 | minconf only | 0/40 | 0/40 |
 | kempe only | 12/40 | 0/40 |
-| ball only (squint/zoom) | 40/40 · 213k | **40/40 · 186k** |
-| minconf + 10% kick | 40/40 · 120k | 36/40 · 474k |
-| uniform over all four readers | 40/40 · 122k | 38/40 · 485k |
-| residue-routed, local credit | 40/40 · 119k | 37/40 · 381k |
-| residue-routed, splash credit | 40/40 · 129k | 37/40 · 580k |
-| residue-routed, hold credit | **40/40 · 116k** | 26/40 · 948k |
-| TabuCol (textbook) | 32/40 · 469k | 40/40 · 217k |
+| ball only (squint/zoom) | 40/40 · 260k | 40/40 · 255k |
+| ball only, **no failure memory** | 0/40 | 0/40 |
+| minconf + 10% kick | **40/40 · 120k** | 36/40 · 474k |
+| uniform over all four readers | 40/40 · 130k | 38/40 · 503k |
+| residue-routed, local credit | 40/40 · 131k | 38/40 · 372k |
+| residue-routed, splash credit | 40/40 · 137k | 35/40 · 638k |
+| residue-routed, hold credit | 40/40 · 126k | 34/40 · 414k |
+| TabuCol (textbook) | 32/40 · 469k | **40/40 · 217k** |
 
-- **On maps**, every mixed or routed colony with failure memory solves 40/40 at about a quarter of TabuCol's work (ball-only at under half), and TabuCol misses 8/40 within budget. Caveat: this holds under this op accounting, with TabuCol from a random start and its full candidate scan charged. Wall-clock time was not compared.
-- **No single reader is enough** (minconf and kempe alone stall); the library is what works.
-- **But the learned routing barely beats picking a reader at random** on maps (119k vs 122k), and on the random graphs the single "ball" reader (solve a small neighbourhood exactly) beats every routed colony by 2× and also beats TabuCol (186k vs 217k).
+- **On maps**, the mixed and routed colonies with failure memory solve 40/40 at about a quarter of TabuCol's work; TabuCol misses 8/40 within budget. This holds under this op accounting, with TabuCol from a random start and its full candidate scan charged. Wall-clock time was not compared.
+- **On planted graphs TabuCol is the best thing in the table** (40/40 at 217k). The earlier claim that ball-only beat TabuCol there was an accounting artifact (uncharged ranking scans) and is retracted.
+- **The ball reader is nothing without failure memory** (Sol's requested control): 40/40 with it, 0/40 without, on both families.
+- **Learned routing ≈ random choice of reader** on maps (131k vs 130k), and the plain minconf + kick mix is cheaper than both there. On planted graphs ball-only still solves more than any routed colony (40 vs 38).
 
 ### 3. The credit wall, found again in a sharper form
 
-Why does the slow clock lose to ball-only on the random graphs? Its table (RESULTS.md) shows it sends almost every kind of residue to `minconf`. Valued as *residue removed per op right now*, the cheap reader always looks best. Ball costs more per answer, but its answers hold.
+The slow clock sends almost every kind of residue to `minconf` (table in RESULTS.md). Valued as *residue removed per op right now*, the cheap reader always looks best, even where a costlier answer would hold.
 
-Two fixes were tried and both are recorded:
-- **splash credit** (one shared reward for a window, the dopamine splash): worse everywhere.
-- **hold credit** (an answer is paid only if its site stays settled, charged when the same edge comes back: Neon's "false silence gets weakened"): the best routed result on maps (116k), but much worse on random graphs (26/40). It pushed the router to Kempe swaps, which on dense 3-colour graphs move large parts of the graph at once.
+- **splash credit** (one shared reward per window, a dopamine splash): worse everywhere.
+- **hold credit** (an answer is paid only if its site stays settled; Neon's "false silence gets weakened"): best routed result on maps (126k), worse than local credit on planted (34 vs 38). After Sol's fix it no longer collapses there (it was 26/40 when mid-patch conflicts were wrongly charged), but it still doesn't win.
 
-So the open problem from the morning, *how the slow clock knows which reader to blame*, is still open here. What this adds is a precise version: myopic value-per-op credit prefers answers that are cheap over answers that settle.
+So the morning's open question, *how the slow clock knows which reader to blame*, stays open here, in a precise form: myopic value-per-op credit prefers answers that are cheap over answers that settle.
 
-### 4. Transfer works one way only, and does not pay for its training yet
+### 4. Frozen routers beat learning online on maps; training is not amortized
 
-A router trained on 8 random graphs and frozen gives the **fastest map result in the whole run (96k vs 119k learning online)**. A router trained on maps and frozen hurts on random graphs (33/40). So what was learned on the harder family carried over to the easier one, not the reverse. Training cost 8 graphs at full budget; the saving on 40 map tests (~23k each) does not yet repay it.
+On maps, either frozen router beats learning from scratch: trained on maps 99k, trained on planted 101k, versus 131k online. The router trained on maps hurts on planted graphs (34/40 vs 38/40 online). Training cost 8 graphs at full budget, which 40 test maps do not repay.
 
 ### 5. Many parallel chains: a dead end at this scale
 
-Four chains on one budget need 2–3.5× more work than one chain. Sharing failure memory and router between chains helps relative to independent chains (planted 35/40 vs 32/40), but never beats a single chain. "Many readers in parallel" needs the readers to do different work, not the same work four times.
+Four chains on one budget need 1.6–3.4× more work than one chain. Sharing failure memory and router helps relative to independent chains (planted 34/40 vs 31/40), but never beats a single chain.
 
 ### Ledger
 
 | status | claim |
 |---|---|
-| verified | failure memory: 10/40 → 37/40 on planted graphs (replicates breakout) |
-| verified | agreement memory hurts alone and poisons failure memory (37/40 → 6/40) |
+| verified | failure memory: 15/40 → 38/40 on planted graphs (replicates breakout) |
+| verified | agreement memory hurts at every strength tried (1.0, 0.1, 0.01); at full strength it wipes out failure memory (38/40 → 1/40) |
+| verified | ball reader: 40/40 with failure memory, 0/40 without |
 | verified, accounting-dependent | mixed/routed colony with failure memory solves maps at ~¼ of TabuCol's ops |
-| verified | ball-only beats every routed colony and TabuCol on planted graphs |
-| verified, negative | learned routing ≈ uniform routing on maps; worse than ball-only on planted |
-| verified, mixed | hold credit: best on maps, worst routed on planted |
-| verified, one-way | planted-trained router transfers to maps; not the reverse; training not amortized |
+| **retracted** | ~~ball-only beats TabuCol on planted graphs~~ (uncharged ranking scans; TabuCol 217k vs ball 255k once charged) |
+| verified, negative | learned routing ≈ uniform routing on maps; fewer solves than ball-only on planted |
+| verified, mixed | hold credit: best routed on maps, behind local credit on planted |
+| verified | frozen routers beat online learning on maps; map-trained router hurts on planted; training not amortized |
 | dead end | parallel chains at equal budget |
 | open | a credit rule that values answers that settle without collapsing onto one reader |
 
+### Corrections
+
+Credit to Sol (ColoringSol `ROUND3.md`) and Neon for the source review.
+
+| defect | effect of the fix |
+|---|---|
+| ball's branch-and-bound pruned on negative costs under agreement memory | agreement arms got **worse**, not better (map 38/40 → 1/40). The bug had been hiding part of the damage: once the ball optimizes the sticky objective correctly, stickiness binds harder |
+| ball's candidate ranking was uncharged | ball-only went from 186k to 255k on planted; the "beats TabuCol" claim is retracted |
+| hold credit charged conflicts that existed only mid-patch | hold credit on planted 26/40 → 34/40 |
+| solves past the cap counted | now they don't (negligible change) |
+
 ### Prior art, named
 
-Kempe chains (Kempe 1879); breakout / constraint weighting (Morris 1993); TabuCol (Hertz & de Werra 1987, tenure after Galinier & Hao 1999); ball = large neighbourhood search (Shaw 1998); a learned table choosing among move operators = a selection hyper-heuristic / adaptive operator selection (Burke and colleagues). The colony is built from these. The measurements in 1, 3 and 4 are what this repo adds.
+Kempe chains (Kempe 1879); breakout / constraint weighting (Morris 1993); TabuCol (Hertz & de Werra 1987, tenure after Galinier & Hao 1999); ball = large neighbourhood search (Shaw 1998); a learned table choosing among move operators = a selection hyper-heuristic / adaptive operator selection (Burke and colleagues). The colony is built from these. The measurements in 1 and 3 are what this repo adds.
 
 ## Cross-check with ColoringSol
 
-[REVIEW_OF_SOL.md](REVIEW_OF_SOL.md): Sol's Round 2 replays byte for byte. On Sol's own 90 test graphs (exported with Sol's generator, unmodified), this colony with failure memory solves 85–90/90, against 62/90 for Sol's best policy. Both repos independently found that routing among hand-written readers does not beat the best simple reader. The two factors behind the gap: memory of failure, and the cost of rescanning the graph to find the residue.
+[REVIEW_OF_SOL.md](REVIEW_OF_SOL.md). Sol's Rounds 2 and 3 replay from source. On Sol's own Round 2 test graphs (exported with Sol's generator, unmodified), the best configurations of this colony with failure memory solve 90/90 under this repo's accounting and 87/90 when charged Sol's full scan per step, against 62/90 for Sol's best Round 2 policy. Sol's Round 3 then added failure weights and reached 87/90 with weighted exact2. Both repos independently found that routing among hand-written readers does not beat the best simple reader.
 
 ## Run it
 

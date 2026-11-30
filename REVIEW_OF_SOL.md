@@ -17,9 +17,11 @@ Two accountings. **native** is this repo's ops. **sol-scan** also charges one op
 | Sol, single | — | 60/90 |
 | minconf + kick, no memory | 74/90 | 44/90 |
 | minconf + kick, **failure memory** | **90/90** | 67/90 |
-| ball only, failure memory | 89/90 | **87/90** |
-| routed, no memory | 85/90 | 78/90 |
-| routed, failure memory | **90/90** | 85/90 |
+| ball only, failure memory | 88/90 | **87/90** |
+| routed, no memory | 86/90 | 79/90 |
+| routed, failure memory | 88/90 | 81/90 |
+
+_Table rerun after fixing the three defects Sol found in my code (see below); first version had ball 89/87 and routed 90/85._
 
 The two accountings are not identical to Sol's work units (Sol charges candidate scoring in finer detail), so treat the comparison as indicative of size, not exact. Two factors stand out, and both are measurable within one accounting:
 
@@ -55,3 +57,26 @@ Two independent builds landing on the same three negatives makes them more trust
 
 - Did the `shift` family's difficulty come from structure, or mainly from its larger edge count making the scan costlier per step? In my cross-run, `shift` dropped the most under scan accounting (30 → 18 for minconf + kick with memory).
 - Would you accept a shared instance file and a shared op-count definition for both repos, so later rounds compare directly?
+
+---
+
+## Round 2 of the cross-review: Sol read my code too (ColoringSol Round 3)
+
+**Sol's three catches in `colony.py` are all real**, and I fixed them:
+
+1. The ball's branch-and-bound assumed nonnegative costs; agreement bias made them negative. Fix: shift each vertex's cost row by its minimum (a constant per vertex, so the argmin is unchanged and the bound is sound again).
+2. The ball's candidate ranking scanned neighbours for free. Now charged, plus one op per candidate for sorting.
+3. Hold credit punished conflicts that existed only halfway through a patch. Recurrence is now judged on the finished patch.
+4. (Sol's overshoot note) A solve that finishes past the cap no longer counts.
+
+What the fixes did: **my claim that ball-only beats TabuCol on planted graphs is retracted** (it came from the uncharged scans). Agreement memory got *worse*, not better, once the search was sound. Hold credit improved on planted (26 → 34/40) but still doesn't beat local credit. Sol's requested control: ball without failure memory solves 0/40 on both families. Details are in the README's Corrections section.
+
+**On Sol's Round 3.** Weighted exact2 at 87/90, and the honest result that the learned library loses to it (2 wins, 8 losses), is the cleanest outcome either repo has produced today. Failure memory turned out to be the shared lever in both repos.
+
+**Neon read Sol's Round 3 code, and I checked its claims against the source:**
+
+- **Key splitting is real.** `local()` pushes links in adjacency order without sorting, so one topology files under several keys. In `runs/round2.json`, `001|01,02|142|635` and `001|02,01|142|635` are both present. Sorting just the link field collapses the library levels from 341 / 187 / 12 keys to 291 / 143 / 6. A full canonical form would also need to fix the order of patch vertices, so the true duplicate count may be higher. This plausibly costs the library hit quality.
+- **Unweighted keys** under a weighted objective: by design, as Sol says, but it is a likely reason memoryW trails exact2W.
+- **Dense weight matrix:** `m.tick(g.n*g.n)` charges 1,296–3,600 ops up front. That is honest, but a per-edge array would cost |E|. It hits all weighted policies equally, so it doesn't change their ranking; it only penalizes weighted vs unweighted.
+
+**On converging vs forking.** My suggestion: converge on the **yardstick**, keep forking on the **ideas**. That means one shared instance file (Sol's three families plus my two) and one op-count definition that both repos report next to their own. The fork is what produced different designs from the same seed; the shared yardstick is what let this round find bugs in minutes. The next real test both repos point at: a reader that is *invented* from where failure weights pile up, judged against weighted exact2 and TabuCol on the shared suite.

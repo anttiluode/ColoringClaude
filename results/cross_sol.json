@@ -41,33 +41,33 @@
     "K4_controls_accepted": 0
    },
    "ball only, failure memory": {
-    "solved": 89,
+    "solved": 88,
     "by_family": {
      "random": 30,
      "block": 30,
-     "shift": 29
+     "shift": 28
     },
-    "mean_work": 13243,
+    "mean_work": 16865,
     "K4_controls_accepted": 0
    },
    "routed, no memory": {
-    "solved": 85,
+    "solved": 86,
     "by_family": {
-     "random": 30,
+     "random": 29,
      "block": 30,
-     "shift": 25
+     "shift": 27
     },
-    "mean_work": 17463,
+    "mean_work": 17950,
     "K4_controls_accepted": 0
    },
    "routed, failure memory": {
-    "solved": 90,
+    "solved": 88,
     "by_family": {
      "random": 30,
      "block": 30,
-     "shift": 30
+     "shift": 28
     },
-    "mean_work": 13823,
+    "mean_work": 16224,
     "K4_controls_accepted": 0
    }
   },
@@ -99,27 +99,27 @@
      "block": 30,
      "shift": 27
     },
-    "mean_work": 17678,
+    "mean_work": 21031,
     "K4_controls_accepted": 0
    },
    "routed, no memory": {
-    "solved": 78,
+    "solved": 79,
     "by_family": {
      "random": 28,
-     "block": 29,
+     "block": 30,
      "shift": 21
     },
-    "mean_work": 25139,
+    "mean_work": 25992,
     "K4_controls_accepted": 0
    },
    "routed, failure memory": {
-    "solved": 85,
+    "solved": 81,
     "by_family": {
-     "random": 30,
+     "random": 29,
      "block": 30,
-     "shift": 25
+     "shift": 22
     },
-    "mean_work": 21727,
+    "mean_work": 23506,
     "K4_controls_accepted": 0
    }
   }

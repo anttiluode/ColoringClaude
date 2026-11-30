@@ -160,11 +160,11 @@ class Colony{
     const R0=this.R,snap=comp.map(y=>[y,this.col[y]]);for(const[y,cy]of snap)this.setColor(y,cy===a?b:a);
     if(this.R>R0+1e-9){for(const[y,cy]of snap)this.setColor(y,cy);this.changed=[]}}
   r_ball(e){const u=this.eu[e],v=this.ev[e];const S=[u,v],cand=[];
-    for(const x of[u,v])for(const[z]of this.adj[x])if(!S.includes(z)){let c=0;for(const[y]of this.adj[z])if(this.col[y]===this.col[z])c++;cand.push([-c,this.rand(),z])}
+    for(const x of[u,v])for(const[z]of this.adj[x])if(!S.includes(z)){let c=0;for(const[y]of this.adj[z])if(this.col[y]===this.col[z])c++;this.ops+=this.adj[z].length;cand.push([-c,this.rand(),z])}
     cand.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);for(const[, ,z]of cand){if(S.length>=this.ballSize)break;if(!S.includes(z))S.push(z)}
     const idx=new Map(S.map((x,i)=>[x,i])),k=this.k,bc=[],inner=S.map(()=>[]);
     S.forEach((x,i)=>{const row=new Array(k).fill(0);for(const[z,e2]of this.adj[x]){const j=idx.get(z);if(j===undefined)row[this.col[z]]+=this.w[e2];else if(j<i)inner[i].push([j,this.w[e2]])}
-      if(this.memory==="agreement"||this.memory==="both")for(let c=0;c<k;c++)row[c]-=this.beta*this.bias[x][c];bc.push(row);this.ops+=this.adj[x].length});
+      if(this.memory==="agreement"||this.memory==="both"){for(let c=0;c<k;c++)row[c]-=this.beta*this.bias[x][c];const lo=Math.min(...row);for(let c=0;c<k;c++)row[c]-=lo}bc.push(row);this.ops+=this.adj[x].length});
     const cur=S.map(x=>this.col[x]);const cost=a=>{let t=0;for(let i=0;i<S.length;i++){t+=bc[i][a[i]];for(const[j,ww]of inner[i])if(a[i]===a[j])t+=ww}return t};
     let bestC=cost(cur),bestA=cur.slice();const asg=new Array(S.length).fill(0);const order=[...Array(k).keys()];
     const dfs=(i,acc)=>{this.ops++;if(acc>=bestC-1e-12)return;if(i===S.length){bestC=acc;bestA=asg.slice();return}

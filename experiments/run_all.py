@@ -77,6 +77,19 @@ for fam in FAMILIES:
         print("E1", fam, mem, E1[fam][mem], flush=True)
 results["E1_memory"] = E1
 
+# ---------------------------------------------- E1b agreement strength (Neon's rate question)
+# Agreement bias grows +1 on every satisfied vertex touched by a step, uncapped, while a
+# failure weight grows only when its own sampled edge fails. Is the poisoning just that
+# rate mismatch? Sweep the agreement strength beta.
+E1b = {}
+for fam in FAMILIES:
+    E1b[fam] = {}
+    for mem in ("agreement", "both"):
+        for beta in (1.0, 0.1, 0.01):
+            E1b[fam][f"{mem}, beta={beta}"] = colony_runs(fam, memory=mem, router="learned", beta=beta)
+            print("E1b", fam, mem, beta, E1b[fam][f"{mem}, beta={beta}"], flush=True)
+results["E1b_agreement_strength"] = E1b
+
 # ---------------------------------------------------------------- E2 routing
 E2 = {}
 CONFIGS = {
@@ -84,6 +97,7 @@ CONFIGS = {
     "minconf + 10% kick": dict(router="mix", mix=[0.9, 0, 0, 0.1]),
     "kempe only": dict(router="fixed:kempe"),
     "ball only": dict(router="fixed:ball"),
+    "ball only, NO failure memory": dict(router="fixed:ball", memory="none"),
     "uniform over readers": dict(router="uniform"),
     "residue-routed, splash credit": dict(router="learned", credit="splash"),
     "residue-routed, local credit": dict(router="learned", credit="local"),
@@ -92,7 +106,9 @@ CONFIGS = {
 for fam in FAMILIES:
     E2[fam] = {}
     for name, kw in CONFIGS.items():
-        E2[fam][name] = colony_runs(fam, memory="failure", **kw)
+        kw = dict(kw)
+        mem = kw.pop("memory", "failure")
+        E2[fam][name] = colony_runs(fam, memory=mem, **kw)
         print("E2", fam, name, E2[fam][name], flush=True)
     E2[fam]["TabuCol (textbook)"] = tabu_runs(fam)
     print("E2", fam, "tabucol", E2[fam]["TabuCol (textbook)"], flush=True)
@@ -182,6 +198,7 @@ for fam in FAMILIES:
                     total += ch.ops - before
                     if done:
                         break
+            done = done and total <= budget  # a solve past the cap does not count
             best = min(ch.conflicts() for ch in chains)
             out.append((done, total, 0 if done else best))
         E4[fam][f"{M} chains, {mode}"] = summarize(out, budget)

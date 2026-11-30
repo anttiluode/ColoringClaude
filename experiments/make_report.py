@@ -37,6 +37,7 @@ P("`median ops` is the median work to an exactly verified coloring; '—' means 
   "within budget. One op = one adjacency entry inspected, one colour tried, or one search node.\n")
 
 table(R["E1_memory"], "E1 · what should the memory keep? (residue-routed, local credit)")
+table(R["E1b_agreement_strength"], "E1b · is agreement poison only because it grows faster? (strength sweep)")
 table(R["E2_routing"], "E2 · who answers the residue? (all with memory of failure, except TabuCol)")
 
 P("\n### What the slow clock learned (8 training graphs per family)\n")
