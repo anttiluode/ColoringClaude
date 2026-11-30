@@ -82,12 +82,20 @@ a{color:inherit}
         <option value="fixed:minconf">minconf only</option>
         <option value="fixed:kempe">kempe only</option>
         <option value="fixed:ball">ball only</option>
+        <option value="zoom">zoom by unease (no router)</option>
       </select></label>
       <label>Memory <select id="memory">
         <option value="failure" selected>of failure (unease grows)</option>
         <option value="agreement">of agreement (P-KAS style)</option>
         <option value="both">both</option>
         <option value="none">none</option>
+      </select></label>
+      <label>Vision <select id="vision">
+        <option value="full" selected>whole map at once</option>
+        <option value="fovea:16:coarse">fovea, 16 regions + coarse periphery</option>
+        <option value="fovea:16:unease">fovea, 16 regions + unease periphery</option>
+        <option value="fovea:48:coarse">fovea, 48 regions + coarse periphery</option>
+        <option value="fovea:16:none">fovea, 16 regions, no periphery</option>
       </select></label>
       <label>Speed <input type="range" id="speed" min="0" max="12" value="2"></label>
       <div class="btns">
@@ -103,6 +111,7 @@ a{color:inherit}
         <span>best so far</span><b id="sB">–</b>
         <span>steps</span><b id="sT">–</b>
         <span>work (ops)</span><b id="sO">–</b>
+        <span>spent looking</span><b id="sA">–</b>
       </div>
       <canvas id="spark" width="600" height="140"></canvas>
       <div class="legend" id="readerLegend"></div>
@@ -140,6 +149,8 @@ class Colony{
     this.conf=[]; this.inConf=new Int32Array(this.m).fill(-1);
     this.hits=new Int32Array(this.m); this.lastfail=new Uint8Array(this.m); this.R=0;
     this.use=[0,0,0,0];
+    const vis=(opt.vision||"full").split(":");this.vision=vis[0];this.acq=0;this.saccades=0;this.fix=-1;
+    if(this.vision==="fovea"){this.W=+vis[1];this.per=vis[2];this.dwell=64;this.initFovea()}
     this.col=Array.from({length:n},()=>this.ri(k));
     for(let e=0;e<this.m;e++) if(this.col[this.eu[e]]===this.col[this.ev[e]]) this.add(e);
   }
@@ -173,12 +184,28 @@ class Colony{
       for(const c of order.slice()){let add=bc[i][c];for(const[j,ww]of inner[i])if(asg[j]===c)add+=ww;asg[i]=c;dfs(i+1,acc+add)}};
     dfs(0,0);S.forEach((x,i)=>this.setColor(x,bestA[i]))}
   r_kick(e){const x=this.rand()<.5?this.eu[e]:this.ev[e];let c=this.ri(this.k-1);if(c>=this.col[x])c++;this.setColor(x,c);this.ops++}
+  r_zoom(e){const w=this.w[e];if(w<2){this.r_minconf(e);return 0}this.ballSize=Math.min(6,2+Math.floor(w));this.r_ball(e);return 2}
+  initFovea(){const n=this.n;this.block=new Int32Array(n).fill(-1);this.tiles=[];const order=[...Array(n).keys()];
+    for(let i=n-1;i>0;i--){const j=this.ri(i+1);[order[i],order[j]]=[order[j],order[i]]}
+    for(const s0 of order){if(this.block[s0]>=0)continue;const b=this.tiles.length,tile=[],q=[s0];let qi=0;this.block[s0]=b;
+      while(qi<q.length&&tile.length<this.W){const v=q[qi++];tile.push(v);for(const[u]of this.adj[v])if(this.block[u]<0&&tile.length+(q.length-qi)<this.W){this.block[u]=b;q.push(u)}}
+      for(let k2=qi;k2<q.length;k2++)this.block[q[k2]]=-1;this.tiles.push(tile)}
+    this.P=this.tiles.length;this.inwin=new Uint8Array(n);this.window=[];this.sinceFix=0;this.fixate(this.ri(this.P))}
+  look(c){this.acq+=c;this.ops+=c}
+  fixate(b){for(const x of this.window)this.inwin[x]=0;this.window=this.tiles[b];this.fix=b;let c=0;for(const x of this.window){this.inwin[x]=1;c+=this.adj[x].length}this.look(c);this.sinceFix=0;this.saccades++}
+  tileScores(){const sc=new Float64Array(this.P);for(const e of this.conf)sc[this.block[this.eu[e]]]+=this.per==="unease"?this.w[e]:1;return sc}
+  saccade(){if(this.per==="none"){this.fixate(this.ri(this.P));return}const sc=this.tileScores();this.look(this.P);let tot=0;for(const x of sc)tot+=x;
+    if(tot<=0){this.fixate(this.ri(this.P));return}let r=this.rand()*tot;for(let b=0;b<this.P;b++){r-=sc[b];if(r<=0){this.fixate(b);return}}this.fixate(this.P-1)}
+  visible(){return this.conf.filter(e=>this.inwin[this.eu[e]]||this.inwin[this.ev[e]])}
+  pickSite(){if(this.vision!=="fovea")return this.conf[this.ri(this.conf.length)];let vis=this.visible();
+    if(!vis.length||this.sinceFix>=this.dwell){this.saccade();vis=this.visible();if(!vis.length)return -1}this.sinceFix++;return this.choice(vis)}
   siteType(e){const h=this.hits[e];const hb=h===0?0:h<=2?1:h<=9?2:3;let d=0;for(const x of[this.eu[e],this.ev[e]]){const cx=this.col[x];for(const[z,e2]of this.adj[x])if(e2!==e&&this.col[z]===cx)d++;this.ops+=this.adj[x].length}
     const db=d===0?0:d<=2?1:2;return(hb*2+this.lastfail[e])*3+db}
   choose(ty){if(this.router.startsWith("fixed:"))return READERS.indexOf(this.router.slice(6));if(this.router==="uniform")return this.ri(4);
     const q=this.Q[ty];if(this.rand()<this.eps)return this.ri(4);const b=Math.max(...q);return this.choice([0,1,2,3].filter(i=>q[i]>=b-1e-12))}
-  step(){if(!this.conf.length)return true;this.t++;const e=this.conf[this.ri(this.conf.length)];const ty=this.siteType(e);const r=this.choose(ty);
-    const R0=this.R,o0=this.ops;this.changed=[];this["r_"+READERS[r]](e);const dR=this.R-R0,dops=Math.max(1,this.ops-o0);this.use[r]++;this.lastReader=r;
+  step(){if(!this.conf.length)return true;this.t++;const e=this.pickSite();if(e<0)return this.conf.length===0;
+    const zoom=this.router==="zoom";const ty=zoom?0:this.siteType(e);let r=zoom?0:this.choose(ty);
+    const R0=this.R,o0=this.ops;this.changed=[];if(zoom)r=this.r_zoom(e);else this["r_"+READERS[r]](e);const dR=this.R-R0,dops=Math.max(1,this.ops-o0);this.use[r]++;this.lastReader=r;
     if(this.router==="learned"){this.Q[ty][r]+=this.alpha*(-dR/dops-this.Q[ty][r]);this.N[ty][r]++}
     const failed=dR>=-1e-12;this.hits[e]++;this.lastfail[e]=failed?1:0;
     if((this.memory==="failure"||this.memory==="both")&&failed&&this.inConf[e]>=0){this.w[e]+=1;this.R+=1}
@@ -202,20 +229,29 @@ function buildMap(){
   const set=new Set();edges=[];const t=d.triangles;
   for(let i=0;i<t.length;i+=3)for(let j=0;j<3;j++){const a=t[i+j],b=t[i+(j+1)%3];const key=a<b?a*1e6+b:b*1e6+a;if(!set.has(key)){set.add(key);edges.push(a<b?[a,b]:[b,a])}}
 }
-function start(){col=new Colony(pts.length,edges,+$("k").value,runSeed++,{memory:$("memory").value,router:$("router").value});history=[];best=col.conf.length;solved=false;flash=[];drawLegend()}
+function start(){col=new Colony(pts.length,edges,+$("k").value,runSeed++,{memory:$("memory").value,router:$("router").value,vision:$("vision").value});history=[];best=col.conf.length;solved=false;flash=[];drawLegend()}
 function drawLegend(){const rc=readerColors();$("readerLegend").innerHTML=READERS.map((r,i)=>`<span><span class="sw" style="background:${rc[i]}"></span>${r} <b>${col?col.use[i]:0}</b></span>`).join("")}
 
 function draw(){
   const pal=[css("--c0"),css("--c1"),css("--c2"),css("--c3"),css("--c4")],line=css("--line"),red=css("--red"),paper=css("--paper");
   ctx.fillStyle=paper;ctx.fillRect(0,0,W,H);
-  for(let i=0;i<cells.length;i++){const p=cells[i];if(!p)continue;ctx.beginPath();ctx.moveTo(p[0][0],p[0][1]);for(let j=1;j<p.length;j++)ctx.lineTo(p[j][0],p[j][1]);ctx.fillStyle=pal[col.col[i]];ctx.fill()}
+  const fov=col.vision==="fovea";
+  for(let i=0;i<cells.length;i++){const p=cells[i];if(!p)continue;ctx.globalAlpha=fov&&!col.inwin[i]?.22:1;ctx.beginPath();ctx.moveTo(p[0][0],p[0][1]);for(let j=1;j<p.length;j++)ctx.lineTo(p[j][0],p[j][1]);ctx.fillStyle=pal[col.col[i]];ctx.fill()}
+  ctx.globalAlpha=1;
   ctx.strokeStyle=line;ctx.lineWidth=pts.length>1000?.8:1.4;
   for(const p of cells){if(!p)continue;ctx.beginPath();ctx.moveTo(p[0][0],p[0][1]);for(let j=1;j<p.length;j++)ctx.lineTo(p[j][0],p[j][1]);ctx.stroke()}
   // the last reader's touch
   const rc=readerColors();
   for(const f of flash){const p=cells[f.v];if(!p)continue;ctx.beginPath();ctx.moveTo(p[0][0],p[0][1]);for(let j=1;j<p.length;j++)ctx.lineTo(p[j][0],p[j][1]);ctx.strokeStyle=rc[f.r];ctx.globalAlpha=f.a;ctx.lineWidth=4;ctx.stroke();ctx.globalAlpha=1}
   // residue threads: width = learned unease (edge weight)
-  for(const e of col.conf){const a=pts[col.eu[e]],b=pts[col.ev[e]],w=col.w[e];
+  if(fov){ // periphery: only a coarse blob of residue per tile; the eye: the sharp tile
+    const sc=col.tileScores();ctx.fillStyle=red;
+    for(let b=0;b<col.P;b++){if(!sc[b]||b===col.fix)continue;const t=col.tiles[b];let x=0,y=0;for(const v of t){x+=pts[v][0];y+=pts[v][1]}
+      ctx.globalAlpha=.32;ctx.beginPath();ctx.arc(x/t.length,y/t.length,Math.min(40,5+6*Math.sqrt(sc[b])),0,7);ctx.fill()}
+    ctx.globalAlpha=1;ctx.strokeStyle=css("--ink");ctx.lineWidth=3;
+    for(const v of col.window){const p=cells[v];if(!p)continue;ctx.beginPath();ctx.moveTo(p[0][0],p[0][1]);for(let j=1;j<p.length;j++)ctx.lineTo(p[j][0],p[j][1]);ctx.closePath();ctx.stroke()}
+  }
+  for(const e of col.conf){if(fov&&!col.inwin[col.eu[e]]&&!col.inwin[col.ev[e]])continue;const a=pts[col.eu[e]],b=pts[col.ev[e]],w=col.w[e];
     ctx.strokeStyle=red;ctx.lineWidth=Math.min(10,2+Math.log2(w)*1.4);ctx.lineCap="round";
     ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
     ctx.fillStyle=red;for(const q of[a,b]){ctx.beginPath();ctx.arc(q[0],q[1],3.2,0,7);ctx.fill()}}
@@ -248,6 +284,7 @@ function drawQ(){
 function stats(){
   const c=col.conf.length;best=Math.min(best,c);
   $("sC").textContent=c;$("sB").textContent=best;$("sT").textContent=col.t.toLocaleString();$("sO").textContent=col.ops.toLocaleString();
+  $("sA").textContent=col.vision==="fovea"?`${Math.round(100*col.acq/Math.max(1,col.ops))}% · ${col.saccades} saccades`:"0% (sees everything free)";
   const k=+$("k").value;
   if(solved)$("banner").innerHTML=`<b class="ok">✓ verified: 0 conflicts</b> · ${col.ops.toLocaleString()} ops · ${col.t.toLocaleString()} steps`;
   else if(k===3)$("banner").innerHTML=`<b class="bad">${c} conflicts</b> · best ${best} · no 3-coloring exists for this map: this is satisficing`;
@@ -270,7 +307,7 @@ $("newmap").onclick=()=>{mapSeed++;buildMap();start()};
 $("restart").onclick=start;
 $("pause").onclick=()=>{paused=!paused;$("pause").textContent=paused?"Resume":"Pause"};
 for(const id of["n"])$(id).onchange=()=>{buildMap();start()};
-for(const id of["k","router","memory"])$(id).onchange=start;
+for(const id of["k","router","memory","vision"])$(id).onchange=start;
 buildMap();start();loop();
 </script>
 </body>

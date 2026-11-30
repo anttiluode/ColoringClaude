@@ -275,6 +275,18 @@ class Colony:
         for x, c in zip(S, best[1]):
             self.set_color(x, c)
 
+    def r_zoom(self, e):
+        """Unease sets the aperture: 1 wide while fresh, a ball of 2+w once failures pile up."""
+        w = self.mem.w[e]
+        if w < 2:
+            return self.r_minconf(e)
+        self.ball_size = int(min(getattr(self, "zoom_cap", 6), 2 + w))
+        return self.r_ball(e)
+
+    def pick_site(self):
+        """Which residue to ask next. Default: any conflict, seen all at once."""
+        return self.conf[self.rng.randrange(len(self.conf))]
+
     def r_kick(self, e):
         x = self.rng.choice((self.eu[e], self.ev[e]))
         c = self.rng.randrange(self.k - 1)
@@ -324,7 +336,9 @@ class Colony:
         if not self.conf:
             return True
         self.t += 1
-        e = self.conf[self.rng.randrange(len(self.conf))]
+        e = self.pick_site()
+        if e is None:  # nothing in view this step (foveal solvers)
+            return not self.conf
         ty = self.site_type(e)
         r = self.choose(ty)
         R0, ops0 = self.R, self.ops
