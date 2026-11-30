@@ -1,0 +1,424 @@
+{
+ "A_vision": {
+  "map": {
+   "full input, free": {
+    "solved": 40,
+    "runs": 40,
+    "median_ops": 126647,
+    "acq_share": 0.0,
+    "mean_saccades": 0.0
+   },
+   "full input, paid scan each step": {
+    "solved": 0,
+    "runs": 40,
+    "median_ops": null,
+    "acq_share": 0.968,
+    "mean_saccades": 0.0
+   },
+   "fovea W=8, periphery none": {
+    "solved": 40,
+    "runs": 40,
+    "median_ops": 169824,
+    "acq_share": 0.276,
+    "mean_saccades": 1315.5
+   },
+   "fovea W=8, periphery coarse": {
+    "solved": 40,
+    "runs": 40,
+    "median_ops": 141509,
+    "acq_share": 0.135,
+    "mean_saccades": 138.5
+   },
+   "fovea W=8, periphery unease": {
+    "solved": 40,
+    "runs": 40,
+    "median_ops": 150290,
+    "acq_share": 0.132,
+    "mean_saccades": 143.2
+   },
+   "fovea W=16, periphery none": {
+    "solved": 40,
+    "runs": 40,
+    "median_ops": 161843,
+    "acq_share": 0.244,
+    "mean_saccades": 608.2
+   },
+   "fovea W=16, periphery coarse": {
+    "solved": 40,
+    "runs": 40,
+    "median_ops": 152524,
+    "acq_share": 0.084,
+    "mean_saccades": 90.6
+   },
+   "fovea W=16, periphery unease": {
+    "solved": 40,
+    "runs": 40,
+    "median_ops": 150659,
+    "acq_share": 0.084,
+    "mean_saccades": 91.0
+   },
+   "fovea W=32, periphery none": {
+    "solved": 40,
+    "runs": 40,
+    "median_ops": 152087,
+    "acq_share": 0.218,
+    "mean_saccades": 285.6
+   },
+   "fovea W=32, periphery coarse": {
+    "solved": 40,
+    "runs": 40,
+    "median_ops": 131432,
+    "acq_share": 0.076,
+    "mean_saccades": 51.1
+   },
+   "fovea W=32, periphery unease": {
+    "solved": 40,
+    "runs": 40,
+    "median_ops": 134975,
+    "acq_share": 0.074,
+    "mean_saccades": 52.7
+   },
+   "fovea W=64, periphery none": {
+    "solved": 40,
+    "runs": 40,
+    "median_ops": 153390,
+    "acq_share": 0.206,
+    "mean_saccades": 154.5
+   },
+   "fovea W=64, periphery coarse": {
+    "solved": 40,
+    "runs": 40,
+    "median_ops": 127416,
+    "acq_share": 0.091,
+    "mean_saccades": 34.2
+   },
+   "fovea W=64, periphery unease": {
+    "solved": 40,
+    "runs": 40,
+    "median_ops": 140224,
+    "acq_share": 0.088,
+    "mean_saccades": 36.0
+   },
+   "fovea W=128, periphery none": {
+    "solved": 40,
+    "runs": 40,
+    "median_ops": 164299,
+    "acq_share": 0.211,
+    "mean_saccades": 83.2
+   },
+   "fovea W=128, periphery coarse": {
+    "solved": 40,
+    "runs": 40,
+    "median_ops": 140642,
+    "acq_share": 0.124,
+    "mean_saccades": 26.5
+   },
+   "fovea W=128, periphery unease": {
+    "solved": 40,
+    "runs": 40,
+    "median_ops": 134916,
+    "acq_share": 0.131,
+    "mean_saccades": 26.9
+   }
+  },
+  "planted": {
+   "full input, free": {
+    "solved": 40,
+    "runs": 40,
+    "median_ops": 210828,
+    "acq_share": 0.0,
+    "mean_saccades": 0.0
+   },
+   "full input, paid scan each step": {
+    "solved": 26,
+    "runs": 40,
+    "median_ops": 1235838,
+    "acq_share": 0.825,
+    "mean_saccades": 0.0
+   },
+   "fovea W=8, periphery none": {
+    "solved": 40,
+    "runs": 40,
+    "median_ops": 258906,
+    "acq_share": 0.16,
+    "mean_saccades": 3742.9
+   },
+   "fovea W=8, periphery coarse": {
+    "solved": 38,
+    "runs": 40,
+    "median_ops": 199910,
+    "acq_share": 0.077,
+    "mean_saccades": 254.9
+   },
+   "fovea W=8, periphery unease": {
+    "solved": 39,
+    "runs": 40,
+    "median_ops": 220352,
+    "acq_share": 0.078,
+    "mean_saccades": 254.7
+   },
+   "fovea W=16, periphery none": {
+    "solved": 39,
+    "runs": 40,
+    "median_ops": 277187,
+    "acq_share": 0.152,
+    "mean_saccades": 2411.3
+   },
+   "fovea W=16, periphery coarse": {
+    "solved": 37,
+    "runs": 40,
+    "median_ops": 241951,
+    "acq_share": 0.064,
+    "mean_saccades": 259.9
+   },
+   "fovea W=16, periphery unease": {
+    "solved": 38,
+    "runs": 40,
+    "median_ops": 187799,
+    "acq_share": 0.064,
+    "mean_saccades": 196.4
+   },
+   "fovea W=32, periphery none": {
+    "solved": 38,
+    "runs": 40,
+    "median_ops": 297992,
+    "acq_share": 0.13,
+    "mean_saccades": 1891.5
+   },
+   "fovea W=32, periphery coarse": {
+    "solved": 38,
+    "runs": 40,
+    "median_ops": 233695,
+    "acq_share": 0.07,
+    "mean_saccades": 139.4
+   },
+   "fovea W=32, periphery unease": {
+    "solved": 38,
+    "runs": 40,
+    "median_ops": 238499,
+    "acq_share": 0.065,
+    "mean_saccades": 150.2
+   },
+   "fovea W=64, periphery none": {
+    "solved": 39,
+    "runs": 40,
+    "median_ops": 228703,
+    "acq_share": 0.128,
+    "mean_saccades": 1227.8
+   },
+   "fovea W=64, periphery coarse": {
+    "solved": 39,
+    "runs": 40,
+    "median_ops": 223595,
+    "acq_share": 0.073,
+    "mean_saccades": 100.2
+   },
+   "fovea W=64, periphery unease": {
+    "solved": 40,
+    "runs": 40,
+    "median_ops": 173516,
+    "acq_share": 0.074,
+    "mean_saccades": 67.8
+   },
+   "fovea W=128, periphery none": {
+    "solved": 39,
+    "runs": 40,
+    "median_ops": 189203,
+    "acq_share": 0.115,
+    "mean_saccades": 1122.5
+   },
+   "fovea W=128, periphery coarse": {
+    "solved": 38,
+    "runs": 40,
+    "median_ops": 239007,
+    "acq_share": 0.081,
+    "mean_saccades": 52.6
+   },
+   "fovea W=128, periphery unease": {
+    "solved": 40,
+    "runs": 40,
+    "median_ops": 191473,
+    "acq_share": 0.08,
+    "mean_saccades": 47.7
+   }
+  }
+ },
+ "B_focus": {
+  "map": {
+   "zoom: full input": {
+    "solved": 40,
+    "runs": 40,
+    "median_ops": 126647,
+    "acq_share": 0.0,
+    "mean_saccades": 0.0
+   },
+   "zoom: free-look fovea W=16, dwell 1": {
+    "solved": 40,
+    "runs": 40,
+    "median_ops": 124380,
+    "acq_share": 1.34,
+    "mean_saccades": 1197.4
+   },
+   "zoom: free-look fovea W=16, dwell 4": {
+    "solved": 40,
+    "runs": 40,
+    "median_ops": 126211,
+    "acq_share": 0.363,
+    "mean_saccades": 330.8
+   },
+   "zoom: free-look fovea W=16, dwell 16": {
+    "solved": 40,
+    "runs": 40,
+    "median_ops": 130917,
+    "acq_share": 0.129,
+    "mean_saccades": 121.2
+   },
+   "zoom: free-look fovea W=16, dwell 64": {
+    "solved": 40,
+    "runs": 40,
+    "median_ops": 139455,
+    "acq_share": 0.091,
+    "mean_saccades": 90.6
+   },
+   "zoom: free-look fovea W=16, dwell 256": {
+    "solved": 40,
+    "runs": 40,
+    "median_ops": 135894,
+    "acq_share": 0.09,
+    "mean_saccades": 87.8
+   },
+   "minconf+kick: full input": {
+    "solved": 40,
+    "runs": 40,
+    "median_ops": 119529,
+    "acq_share": 0.0,
+    "mean_saccades": 0.0
+   },
+   "minconf+kick: free-look fovea W=16, dwell 1": {
+    "solved": 40,
+    "runs": 40,
+    "median_ops": 126772,
+    "acq_share": 4.989,
+    "mean_saccades": 4392.2
+   },
+   "minconf+kick: free-look fovea W=16, dwell 4": {
+    "solved": 40,
+    "runs": 40,
+    "median_ops": 122082,
+    "acq_share": 1.346,
+    "mean_saccades": 1194.3
+   },
+   "minconf+kick: free-look fovea W=16, dwell 16": {
+    "solved": 40,
+    "runs": 40,
+    "median_ops": 136853,
+    "acq_share": 0.444,
+    "mean_saccades": 448.9
+   },
+   "minconf+kick: free-look fovea W=16, dwell 64": {
+    "solved": 40,
+    "runs": 40,
+    "median_ops": 139295,
+    "acq_share": 0.249,
+    "mean_saccades": 251.2
+   },
+   "minconf+kick: free-look fovea W=16, dwell 256": {
+    "solved": 40,
+    "runs": 40,
+    "median_ops": 131610,
+    "acq_share": 0.221,
+    "mean_saccades": 223.9
+   }
+  },
+  "planted": {
+   "zoom: full input": {
+    "solved": 40,
+    "runs": 40,
+    "median_ops": 210828,
+    "acq_share": 0.0,
+    "mean_saccades": 0.0
+   },
+   "zoom: free-look fovea W=16, dwell 1": {
+    "solved": 40,
+    "runs": 40,
+    "median_ops": 193069,
+    "acq_share": 0.846,
+    "mean_saccades": 1676.3
+   },
+   "zoom: free-look fovea W=16, dwell 4": {
+    "solved": 39,
+    "runs": 40,
+    "median_ops": 214217,
+    "acq_share": 0.228,
+    "mean_saccades": 570.5
+   },
+   "zoom: free-look fovea W=16, dwell 16": {
+    "solved": 39,
+    "runs": 40,
+    "median_ops": 188160,
+    "acq_share": 0.095,
+    "mean_saccades": 227.6
+   },
+   "zoom: free-look fovea W=16, dwell 64": {
+    "solved": 38,
+    "runs": 40,
+    "median_ops": 223587,
+    "acq_share": 0.068,
+    "mean_saccades": 261.3
+   },
+   "zoom: free-look fovea W=16, dwell 256": {
+    "solved": 39,
+    "runs": 40,
+    "median_ops": 253613,
+    "acq_share": 0.069,
+    "mean_saccades": 228.1
+   },
+   "minconf+kick: full input": {
+    "solved": 36,
+    "runs": 40,
+    "median_ops": 473623,
+    "acq_share": 0.0,
+    "mean_saccades": 0.0
+   },
+   "minconf+kick: free-look fovea W=16, dwell 1": {
+    "solved": 37,
+    "runs": 40,
+    "median_ops": 523105,
+    "acq_share": 5.054,
+    "mean_saccades": 25976.4
+   },
+   "minconf+kick: free-look fovea W=16, dwell 4": {
+    "solved": 35,
+    "runs": 40,
+    "median_ops": 517102,
+    "acq_share": 1.457,
+    "mean_saccades": 7929.2
+   },
+   "minconf+kick: free-look fovea W=16, dwell 16": {
+    "solved": 34,
+    "runs": 40,
+    "median_ops": 703397,
+    "acq_share": 0.55,
+    "mean_saccades": 3396.3
+   },
+   "minconf+kick: free-look fovea W=16, dwell 64": {
+    "solved": 30,
+    "runs": 40,
+    "median_ops": 812544,
+    "acq_share": 0.314,
+    "mean_saccades": 2172.1
+   },
+   "minconf+kick: free-look fovea W=16, dwell 256": {
+    "solved": 32,
+    "runs": 40,
+    "median_ops": 718176,
+    "acq_share": 0.275,
+    "mean_saccades": 1793.4
+   }
+  }
+ },
+ "meta": {
+  "seeds": 40,
+  "seconds": 267.9
+ }
+}

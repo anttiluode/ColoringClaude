@@ -114,6 +114,26 @@ After the corrected run, Antti's thought: the thing that zooms in and out is a l
 
 On the hard family, letting the unease choose the width beats the learned router by about 2× and matches TabuCol (cap 6: 40/40, 211k vs 217k; cap 8: faster median, one miss). On maps it's in the pack. It needs no credit assignment: the failure memory *is* the zoom controller, which sidesteps the wall in section 3 instead of solving it. Prior art: widening the neighbourhood when stuck is variable neighbourhood search (Mladenović & Hansen 1997). What's specific here is that the width is set per site by that site's own accumulated failure.
 
+### 7. Fovea: is the bottleneck the input or the constraints?
+
+From Antti's nap voice chat: human vision is sharp only in the centre, so we move our eyes. A machine that took the whole map in at once might be far faster. And how much detail stays independently accessible at once (the "counting matches" question)? `coloring/fovea.py` gives the zoom-by-unease solver a fovea: it sees only the conflicts in one tile of W regions. Looking at a tile costs that tile's adjacency, and it moves its eye when the tile is clean or after 64 steps. Its periphery is either nothing, a coarse count of conflicts per tile, or the summed unease per tile. Everything spent looking is counted separately (`experiments/fovea_exp.py`, `results/fovea.json`, 40 seeds).
+
+| vision | map: solved · median · share of work spent looking | planted: solved · median · looking |
+|---|---|---|
+| whole map at once, free | 40/40 · 127k · 0% | 40/40 · 211k · 0% |
+| whole map, paid: rescan every step | **0/40** · — · 97% | **26/40** · 1,236k · 82% |
+| fovea 16, no periphery | 40/40 · 162k · 24% | 39/40 · 277k · 15% |
+| fovea 16, coarse periphery | 40/40 · 153k · 8% | 37/40 · 242k · 6% |
+| fovea 64, coarse periphery | 40/40 · **127k** · 9% | 39/40 · 224k · 7% |
+| fovea 64, unease periphery | 40/40 · 140k · 9% | 40/40 · **174k** · 7% |
+
+(Windows 8, 32 and 128 are in the JSON; they fall in the same range.)
+
+- **Seeing everything at once is only fast if seeing is free.** If "the whole picture" has to be read serially, it is by far the worst option: 97% of the work goes to looking, and the map never gets solved.
+- **A narrow eye with a crude periphery is enough.** With just a conflict count per tile, the foveal solver spends 6–9% of its work looking and lands in the same range as the all-seeing solver (maps: 127k vs 127k at W=64). In this toy the bottleneck is resolving constraints, not taking in input.
+- **Peripheral vision is what matters, not window size.** No periphery means 3–15× more eye movements and 15–30% more work. Window size from 8 to 128 regions makes no consistent difference. So the "matches" knob, how much detail is held at once, barely matters here once a cheap blur says where to look. Whether the periphery reports conflict counts or unease shows no consistent winner.
+- **I looked for a focus effect and didn't find one.** A 6-seed pilot suggested the fovea beat full input. The control said otherwise: with looking made free and dwell swept from 1 to 256 steps, dwell 1 (nearly the full-input solver) matches full input (124k vs 127k maps, 193k vs 211k planted). Longer dwell doesn't help, and for minconf + kick it hurts badly (planted 474k → 813k at dwell 64). The pilot's lead was noise. As a rough guide, the dwell-1 vs full-input gaps (2–9%) are the size of run-to-run wobble here.
+
 ### Ledger
 
 | status | claim |
@@ -128,6 +148,8 @@ On the hard family, letting the unease choose the width beats the learned router
 | verified | frozen routers beat online learning on maps; map-trained router hurts on planted; training not amortized |
 | dead end | parallel chains at equal budget |
 | probe, one run | zoom by unease: planted 40/40 at 211k, matching TabuCol and ~2× better than the learned router |
+| verified | paid whole-view scanning is the worst option (maps 0/40); a fovea with a coarse periphery spends 6–9% looking and matches the free all-seeing solver |
+| verified, negative | window size (8–128) and dwell length give no consistent gain; the 6-seed "focus helps" pilot was noise |
 | open | a credit rule that values answers that settle without collapsing onto one reader |
 
 ### Corrections
@@ -166,6 +188,7 @@ The page: open `index.html` through any static server (`python -m http.server`),
 - `coloring/graphs.py` — instance families (Delaunay maps, planted random graphs), seeded
 - `experiments/run_all.py`, `experiments/make_report.py` — every number in this README
 - `results/` — raw JSON and the figure
+- `coloring/fovea.py`, `experiments/fovea_exp.py` — the foveal solver (section 7)
 - `experiments/zoom_probe.py` — unease sets the aperture (section 6)
 - `experiments/cross_sol.py`, `experiments/cross_sol_dump.cjs`, `REVIEW_OF_SOL.md` — the cross-run on ColoringSol's graphs
 - `index.html` + `vendor/` — the live coloring book (JS port of the same engine; d3-delaunay vendored under its ISC license)
